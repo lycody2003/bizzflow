@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import configEnv from "@configs/env";
 import User from "@models/user.model";
 import Business from "@models/business.model";
+import CustomerCodeCounter from "@models/customer-code-counter.model";
 import RefreshToken from "@models/refresh-token.model";
 import AppError from "@shared-errors/app.error";
 
@@ -63,6 +64,17 @@ class AuthService {
               name: businessName,
               ownerId: userId,
               status: "active",
+            },
+          ],
+          { session },
+        );
+
+        // Initialize the customer code sequence for this Business.
+        await CustomerCodeCounter.create(
+          [
+            {
+              businessId: business._id,
+              sequence: 0,
             },
           ],
           { session },

@@ -1,7 +1,6 @@
 
 import type { Request, Response, NextFunction } from 'express'
 import AppError from '@shared-errors/app.error'
-import configEnv from '@configs/env'
 
 class ErrorMiddleware {
   handle(
@@ -27,9 +26,6 @@ class ErrorMiddleware {
     res.status(statusCode).json({
       success: false,
       message,
-      ...(configEnv.IS_DEVELOPMENT && error instanceof Error
-        ? { stack: error.stack }
-        : {}),
     })
   }
 }

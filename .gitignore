@@ -30,3 +30,5 @@ npm-debug.log*
 # Temporary files
 *.tmp
 *.swp
+
+# Step 24.5 — Inspect Inventory models

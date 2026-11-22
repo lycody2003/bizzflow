@@ -14,8 +14,10 @@ import userRoutes from "@routes/v1/user.routes";
 import productRoutes from "@routes/v1/product.routes";
 import inventoryRoutes from "@routes/v1/inventory.routes";
 import categoryRoutes from "@routes/v1/category.routes";
+import customerRoutes from "@routes/v1/customer.routes";
 import unitRoutes from "@routes/v1/unit.routes";
 import dashboardRoutes from "@routes/v1/dashboard.routes";
+import currencyRoutes from "@routes/v1/currency.routes";
 
 import notFoundMiddleware from "@middlewares/not-found.middleware";
 import errorMiddleware from "@middlewares/error.middleware";
@@ -55,8 +57,10 @@ class App {
     this.app.use(`${configEnv.API_BASE_PATH}/products`, productRoutes);
     this.app.use(`${configEnv.API_BASE_PATH}/inventory`, inventoryRoutes);
     this.app.use(`${configEnv.API_BASE_PATH}/categories`, categoryRoutes);
+    this.app.use(`${configEnv.API_BASE_PATH}/customers`, customerRoutes);
     this.app.use(`${configEnv.API_BASE_PATH}/units`, unitRoutes);
     this.app.use(`${configEnv.API_BASE_PATH}/dashboard`, dashboardRoutes);
+    this.app.use(`${configEnv.API_BASE_PATH}/currency`, currencyRoutes);
   }
 
   private initializeNotFound(): void {

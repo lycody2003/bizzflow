@@ -42,6 +42,7 @@ const settingsChildren: NavigationItem[] = [
   { label: 'User Account', path: '/settings/users', icon: 'users' },
   { label: 'Business Account', path: '/settings/business', icon: 'building-2' },
   { label: 'Units Setup', path: '/settings/units', icon: 'ruler' },
+  { label: 'Currency', path: '/settings/currency', icon: 'coins' },
   { label: 'Roles', path: '/settings/roles', icon: 'shield-check' },
   { label: 'Permissions', path: '/settings/permissions', icon: 'lock-keyhole' },
 ]
