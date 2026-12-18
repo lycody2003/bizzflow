@@ -252,9 +252,72 @@ export default function useApi() {
     }
   }
 
+  const requestBlob = async (
+    endpoint: string,
+    options: { requiresAuth?: boolean; retryOnUnauthorized?: boolean } = {},
+  ): Promise<Blob> => {
+    const {
+      requiresAuth = true,
+      retryOnUnauthorized = true,
+    } = options
+
+    const originalAccessToken = accessToken.value
+    const headers: Record<string, string> = {}
+
+    if (requiresAuth && originalAccessToken) {
+      headers.Authorization = `Bearer ${originalAccessToken}`
+    }
+
+    try {
+      return await $fetch<Blob>(`${config.public.apiBase}${endpoint}`, {
+        method: 'GET',
+        responseType: 'blob',
+        headers,
+        credentials: 'include',
+      })
+    } catch (error: unknown) {
+      const requestError = error as {
+        response?: { status?: number }
+      }
+      const status = requestError.response?.status
+
+      if (status !== 401 || !requiresAuth || !retryOnUnauthorized) {
+        throw error
+      }
+
+      const currentAccessToken = accessToken.value
+      let newAccessToken: string | null = null
+
+      if (
+        originalAccessToken &&
+        currentAccessToken &&
+        currentAccessToken !== originalAccessToken
+      ) {
+        newAccessToken = currentAccessToken
+      } else {
+        newAccessToken = await refreshAccessToken()
+      }
+
+      if (!newAccessToken) {
+        throw error
+      }
+
+      return $fetch<Blob>(`${config.public.apiBase}${endpoint}`, {
+        method: 'GET',
+        responseType: 'blob',
+        headers: {
+          ...headers,
+          Authorization: `Bearer ${newAccessToken}`,
+        },
+        credentials: 'include',
+      })
+    }
+  }
+
   return {
     accessToken,
     request,
+    requestBlob,
     getCsrfToken,
     clearCsrfToken,
     refreshAccessToken,

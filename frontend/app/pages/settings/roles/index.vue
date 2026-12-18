@@ -1,13 +1,11 @@
-<template>
-    <div>
-        <h2>List Roles</h2>
-    </div>
-</template>
-
 <script setup lang="ts">
+import RolesView from '../../../views/settings/RolesView.vue'
 
+definePageMeta({
+  middleware: 'auth',
+})
 </script>
 
-<style scoped>
-
-</style>
+<template>
+  <RolesView />
+</template>

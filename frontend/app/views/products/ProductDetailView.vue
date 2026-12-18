@@ -5,6 +5,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import useProductImageService from '@services/products/product-image.service'
 import useBusiness from '@composables/useBusiness'
+import usePermissions from '@composables/usePermissions'
 
 import ProductBarcode from '@components/products/ProductBarcode.vue'
 import ProductForm from '@components/products/ProductForm.vue'
@@ -43,6 +44,7 @@ const categories = ref<Category[]>([])
 const units = ref<Unit[]>([])
 
 const { business, loadBusiness } = useBusiness()
+const { can } = usePermissions()
 const businessId = computed(() => business.value?.id ?? '')
 
 const product = ref<Product | null>(null)
@@ -634,18 +636,18 @@ const {
 
       <div v-if="product" class="header-actions">
         <template v-if="product.status === 'active'">
-          <button type="button" class="edit-button" :disabled="saving || loadingProductImage" @click="openEditForm">
+          <button v-if="can('products.update')" type="button" class="edit-button" :disabled="saving || loadingProductImage" @click="openEditForm">
             <Icon name="lucide:pencil" />
             {{ loadingProductImage ? 'Loading...' : 'Edit Product' }}
           </button>
 
-          <button type="button" class="archive-button" :disabled="saving" @click="openArchiveConfirmation">
+          <button v-if="can('products.deactivate')" type="button" class="archive-button" :disabled="saving" @click="openArchiveConfirmation">
             <Icon name="lucide:archive" />
             Archive
           </button>
         </template>
 
-        <button v-else type="button" class="restore-button" :disabled="saving" @click="openRestoreConfirmation">
+        <button v-else-if="can('products.deactivate')" type="button" class="restore-button" :disabled="saving" @click="openRestoreConfirmation">
           <Icon name="lucide:archive-restore" />
           Restore Product
         </button>
@@ -914,7 +916,7 @@ const {
 
 .back-button {
   border: none;
-  padding-left: 0;
+  padding-left: 10px;
 }
 
 .edit-button {

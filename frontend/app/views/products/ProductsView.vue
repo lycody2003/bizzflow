@@ -6,6 +6,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import useProductImageService from '@services/products/product-image.service'
 import useBusiness from '@composables/useBusiness'
+import usePermissions from '@composables/usePermissions'
 
 import ProductForm from '@components/products/ProductForm.vue'
 import ProductSearch from '@components/products/ProductSearch.vue'
@@ -750,6 +751,7 @@ const {
   $categoryService,
   $unitService,
 } = useNuxtApp()
+const { can } = usePermissions()
 
 </script>
 
@@ -762,6 +764,7 @@ const {
       </div>
 
       <button
+        v-if="can('products.create')"
         type="button"
         class="create-button"
         :disabled="!businessId || saving"
@@ -807,7 +810,7 @@ const {
           <span>products found</span>
         </div>
 
-        <div v-if="selectedCount > 0" class="bulk-actions">
+        <div v-if="can('products.deactivate') && selectedCount > 0" class="bulk-actions">
           <span>{{ selectedCount }} selected</span>
 
           <button

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 
 import BaseDataTable from '@components/data-table/BaseDataTable.vue'
 import ProductBarcode from '@components/products/ProductBarcode.vue'
+import usePermissions from '@composables/usePermissions'
 import type { Product } from '@app-types/product'
 import type { Category } from '@app-types/category'
 
@@ -12,6 +13,8 @@ const props = defineProps<{
   loading?: boolean
   saving?: boolean
 }>()
+
+const { can } = usePermissions()
 
 const emit = defineEmits<{
   view: [product: Product]
@@ -123,7 +126,7 @@ function getStockClass(product: Product): string {
     empty-message="Try changing your search or filters.">
     <thead>
       <tr>
-        <th class="checkbox-column">
+        <th v-if="can('products.deactivate')" class="checkbox-column">
           <input type="checkbox" :checked="allVisibleSelected"
             :indeterminate="someVisibleSelected && !allVisibleSelected" aria-label="Select all visible products"
             @change="toggleSelectAll" />
@@ -142,7 +145,7 @@ function getStockClass(product: Product): string {
 
     <tbody>
       <tr v-for="product in products" :key="product.id">
-        <td class="checkbox-column">
+        <td v-if="can('products.deactivate')" class="checkbox-column">
           <input type="checkbox" :checked="selectedProductIds.includes(product.id)"
             :aria-label="`Select ${product.name || 'product'}`" @change="toggleSelection(product.id)" />
         </td>
@@ -230,18 +233,18 @@ function getStockClass(product: Product): string {
             </button>
 
             <template v-if="product.status === 'active'">
-              <button type="button" class="icon-action edit-action" title="Edit product" aria-label="Edit product"
+              <button v-if="can('products.update')" type="button" class="icon-action edit-action" title="Edit product" aria-label="Edit product"
                 :disabled="saving" @click="emit('edit', product)">
                 <Icon name="lucide:pencil" />
               </button>
 
-              <button type="button" class="icon-action archive-action" title="Archive product"
+              <button v-if="can('products.deactivate')" type="button" class="icon-action archive-action" title="Archive product"
                 aria-label="Archive product" :disabled="saving" @click="emit('archive', product)">
                 <Icon name="lucide:archive" />
               </button>
             </template>
 
-            <button v-else type="button" class="icon-action restore-action" title="Restore product"
+            <button v-else-if="can('products.deactivate')" type="button" class="icon-action restore-action" title="Restore product"
               aria-label="Restore product" :disabled="saving" @click="emit('restore', product)">
               <Icon name="lucide:archive-restore" />
             </button>

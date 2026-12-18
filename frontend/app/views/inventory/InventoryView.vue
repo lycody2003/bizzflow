@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import useBusiness from '@composables/useBusiness'
+import usePermissions from '@composables/usePermissions'
 import BaseDataTable from '@components/data-table/BaseDataTable.vue'
 import BasePagination from '@components/data-table/BasePagination.vue'
 import StockAdjustmentForm from '@components/inventory/StockAdjustmentForm.vue'
@@ -17,6 +18,16 @@ type InventoryTab = 'overview' | 'list' | 'adjust' | 'history'
 
 const { business, loadBusiness } = useBusiness()
 const { $inventoryService } = useNuxtApp()
+const { can } = usePermissions()
+
+const inventoryTabs = computed(() => [
+  { id: 'overview', label: 'Overview', icon: 'lucide:layout-dashboard' },
+  { id: 'list', label: 'Inventory List', icon: 'lucide:package' },
+  ...(can('inventory.adjust')
+    ? [{ id: 'adjust', label: 'Adjust Stock', icon: 'lucide:arrow-left-right' }]
+    : []),
+  { id: 'history', label: 'Movement History', icon: 'lucide:history' },
+])
 
 const businessId = computed(() => business.value?.id ?? '')
 
@@ -248,6 +259,10 @@ function getMovementTypeLabel(type: StockMovementType) {
     opening: 'Opening',
     adjustment_in: 'Adjustment In',
     adjustment_out: 'Adjustment Out',
+    sale: 'Sale',
+    sale_restore: 'Sale Restored',
+    purchase: 'Purchase Received',
+    purchase_return: 'Purchase Cancelled',
   }
 
   return labels[type]
@@ -377,12 +392,7 @@ onMounted(initializeInventory)
 
     <nav class="inventory-tabs" aria-label="Inventory sections">
       <button
-        v-for="tab in [
-          { id: 'overview', label: 'Overview', icon: 'lucide:layout-dashboard' },
-          { id: 'list', label: 'Inventory List', icon: 'lucide:package' },
-          { id: 'adjust', label: 'Adjust Stock', icon: 'lucide:arrow-left-right' },
-          { id: 'history', label: 'Movement History', icon: 'lucide:history' },
-        ]"
+        v-for="tab in inventoryTabs"
         :key="tab.id"
         type="button"
         :class="['tab-button', { active: activeTab === tab.id }]"
@@ -552,7 +562,7 @@ onMounted(initializeInventory)
       />
     </section>
 
-    <section v-else-if="activeTab === 'adjust'" class="tab-content">
+    <section v-else-if="activeTab === 'adjust' && can('inventory.adjust')" class="tab-content">
       <div class="section-heading">
         <div>
           <h2>Adjust Stock</h2>
@@ -589,6 +599,10 @@ onMounted(initializeInventory)
             <option value="opening">Opening</option>
             <option value="adjustment_in">Adjustment In</option>
             <option value="adjustment_out">Adjustment Out</option>
+            <option value="sale">Sale</option>
+            <option value="sale_restore">Sale Restored</option>
+            <option value="purchase">Purchase Received</option>
+            <option value="purchase_return">Purchase Cancelled</option>
           </select>
 
           <button

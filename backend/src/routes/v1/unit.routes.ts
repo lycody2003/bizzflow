@@ -3,6 +3,7 @@ import { Router } from "express";
 import unitController from "@controllers/v1/unit.controller";
 import authMiddleware from "@middlewares/auth.middleware";
 import csrfMiddleware from "@middlewares/csrf.middleware";
+import permissionMiddleware from "@middlewares/permission.middleware";
 import validateMiddleware from "@middlewares/validate.middleware";
 
 import {
@@ -24,6 +25,12 @@ class UnitRoutes {
 
     this.router.get(
       "/",
+      permissionMiddleware.requireAnyPermission([
+        "units.view",
+        "products.view",
+        "products.create",
+        "products.update",
+      ]),
       validateMiddleware.validate(getUnitsSchema),
       unitController.getAll,
     );
@@ -31,6 +38,7 @@ class UnitRoutes {
     this.router.post(
       "/",
       csrfMiddleware.protect,
+      permissionMiddleware.requireOwner,
       validateMiddleware.validate(createUnitSchema),
       unitController.create,
     );
@@ -38,6 +46,7 @@ class UnitRoutes {
     this.router.patch(
       "/:id",
       csrfMiddleware.protect,
+      permissionMiddleware.requireOwner,
       validateMiddleware.validate(updateUnitSchema),
       unitController.update,
     );
@@ -45,6 +54,7 @@ class UnitRoutes {
     this.router.delete(
       "/:id",
       csrfMiddleware.protect,
+      permissionMiddleware.requireOwner,
       validateMiddleware.validate(unitIdParamSchema),
       unitController.deactivate,
     );

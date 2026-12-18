@@ -1,0 +1,156 @@
+import { Types } from "mongoose";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import Business from "../../../../src/models/business.model";
+import BusinessPaymentConfig from "../../../../src/models/business-payment-config.model";
+import service from "../../../../src/services/payments/business-payment-config.service";
+import paymentCredentialEncryptionService from
+  "../../../../src/services/payments/credential-encryption.service";
+
+const USER_ID = new Types.ObjectId().toString();
+const BUSINESS_ID = new Types.ObjectId().toString();
+
+const encryptedApiKey = "v1.encrypted-example";
+
+const configuration = {
+  _id: new Types.ObjectId(),
+  provider: "payway" as const,
+  environment: "sandbox" as const,
+  merchantId: "merchant-001",
+  encryptedApiKey,
+  status: "disabled" as const,
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
+
+describe("BusinessPaymentConfigService", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("rejects users who do not own the business", async () => {
+    vi.spyOn(Business, "findOne").mockResolvedValue(null);
+
+    await expect(
+      service.getConfiguration(USER_ID, BUSINESS_ID, "sandbox"),
+    ).rejects.toMatchObject({
+      message: "Business not found",
+      statusCode: 404,
+    });
+
+    expect(BusinessPaymentConfig.findOne).not.toHaveBeenCalled();
+  });
+
+  it("saves encrypted credentials for the owner's business", async () => {
+    vi.spyOn(Business, "findOne").mockResolvedValue({} as never);
+
+    const encryptSpy = vi
+      .spyOn(paymentCredentialEncryptionService, "encrypt")
+      .mockReturnValue(encryptedApiKey);
+
+    const updateSpy = vi
+      .spyOn(BusinessPaymentConfig, "findOneAndUpdate")
+      .mockResolvedValue(configuration as never);
+
+    const result = await service.saveCredentials(
+      USER_ID,
+      BUSINESS_ID,
+      {
+        environment: "sandbox",
+        merchantId: " merchant-001 ",
+        apiKey: "sandbox-secret",
+      },
+    );
+
+    expect(encryptSpy).toHaveBeenCalledWith("sandbox-secret");
+
+    expect(updateSpy).toHaveBeenCalledWith(
+      {
+        businessId: BUSINESS_ID,
+        provider: "payway",
+        environment: "sandbox",
+      },
+      expect.objectContaining({
+        $set: expect.objectContaining({
+          merchantId: "merchant-001",
+          encryptedApiKey,
+          status: "disabled",
+        }),
+      }),
+      expect.objectContaining({
+        new: true,
+        upsert: true,
+        runValidators: true,
+      }),
+    );
+
+    expect(result).not.toHaveProperty("encryptedApiKey");
+    expect(result).not.toHaveProperty("apiKey");
+    expect(result.status).toBe("disabled");
+  });
+
+  it("rejects an empty Merchant ID", async () => {
+    vi.spyOn(Business, "findOne").mockResolvedValue({} as never);
+
+    await expect(
+      service.saveCredentials(USER_ID, BUSINESS_ID, {
+        environment: "sandbox",
+        merchantId: "  ",
+        apiKey: "sandbox-secret",
+      }),
+    ).rejects.toMatchObject({
+      message: "PayWay Merchant ID is required",
+      statusCode: 400,
+    });
+
+    expect(BusinessPaymentConfig.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it("rejects an empty API Key", async () => {
+    vi.spyOn(Business, "findOne").mockResolvedValue({} as never);
+
+    await expect(
+      service.saveCredentials(USER_ID, BUSINESS_ID, {
+        environment: "sandbox",
+        merchantId: "merchant-001",
+        apiKey: " ",
+      }),
+    ).rejects.toMatchObject({
+      message: "PayWay API Key is required",
+      statusCode: 400,
+    });
+
+    expect(BusinessPaymentConfig.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it("returns safe configuration metadata without secrets", async () => {
+    vi.spyOn(Business, "findOne").mockResolvedValue({} as never);
+    vi.spyOn(BusinessPaymentConfig, "findOne")
+      .mockResolvedValue(configuration as never);
+
+    const result = await service.getConfiguration(
+      USER_ID,
+      BUSINESS_ID,
+      "sandbox",
+    );
+
+    expect(result).toMatchObject({
+      provider: "payway",
+      environment: "sandbox",
+      merchantId: "merchant-001",
+      status: "disabled",
+    });
+
+    expect(result).not.toHaveProperty("encryptedApiKey");
+    expect(result).not.toHaveProperty("apiKey");
+  });
+
+  it("returns null when no configuration exists", async () => {
+    vi.spyOn(Business, "findOne").mockResolvedValue({} as never);
+    vi.spyOn(BusinessPaymentConfig, "findOne").mockResolvedValue(null);
+
+    await expect(
+      service.getConfiguration(USER_ID, BUSINESS_ID, "production"),
+    ).resolves.toBeNull();
+  });
+});

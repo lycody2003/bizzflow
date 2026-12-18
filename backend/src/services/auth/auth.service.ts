@@ -9,6 +9,7 @@ import AppError from "@shared-errors/app.error";
 
 import passwordService from "@services/auth/password.service";
 import tokenService from "@services/auth/token.service";
+import accessControlService from "@services/auth/access-control.service";
 
 interface RegisterInput {
   firstName: string;
@@ -160,6 +161,9 @@ class AuthService {
     if (!user.businessId) {
       throw new AppError("User business is not available", 403);
     }
+
+    // Staff cannot sign in when their business or assigned role is inactive.
+    await accessControlService.resolveAccess(user);
 
     const refreshTokenData = tokenService.generateRefreshToken();
 
@@ -323,23 +327,15 @@ class AuthService {
       throw new AppError("User business is not available", 403);
     }
 
-    const business = await Business.findOne({
-      _id: user.businessId,
-      ownerId: user._id,
-      status: "active",
-    });
-
-    if (!business) {
-      throw new AppError("Business not found", 404);
-    }
+    const access = await accessControlService.resolveAccess(user);
 
     return {
       ...user.toJSON(),
-      business: {
-        id: business._id.toString(),
-        name: business.name,
-        status: business.status,
-      },
+      isOwner: access.isOwner,
+      permissions: access.permissions,
+      role: access.role,
+      business: access.business,
+      subscription: access.subscription,
     };
   }
 }

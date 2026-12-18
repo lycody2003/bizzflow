@@ -82,7 +82,15 @@ export class InventoryService {
     if (
       'type' in filters &&
       filters.type !== undefined &&
-      !['opening', 'adjustment_in', 'adjustment_out'].includes(filters.type)
+      ![
+        'opening',
+        'adjustment_in',
+        'adjustment_out',
+        'sale',
+        'sale_restore',
+        'purchase',
+        'purchase_return',
+      ].includes(filters.type)
     ) {
       throw new Error('Invalid stock movement type.')
     }

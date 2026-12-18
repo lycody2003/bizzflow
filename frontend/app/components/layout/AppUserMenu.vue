@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import useAuthStore from '../../stores/auth.store'
+import usePermissions from '@composables/usePermissions'
 
 const authStore = useAuthStore()
+const { isOwner, hasActiveSubscription } = usePermissions()
 
 const isOpen = ref(false)
 const menuRef = ref<HTMLElement | null>(null)
@@ -55,6 +57,11 @@ const userAvatar = computed(() => {
   return authStore.user.value?.avatarUrl || null
 })
 
+const profileRole = computed(() => {
+  if (isOwner.value) return 'Owner'
+  return authStore.user.value?.role?.name || 'Staff'
+})
+
 onMounted(() => {
   document.addEventListener('click', handleOutsideClick)
   document.addEventListener('keydown', handleEscapeKey)
@@ -84,7 +91,7 @@ onBeforeUnmount(() => {
         </span>
 
         <span class="profile-role">
-          Account
+          {{ profileRole }}
         </span>
       </div>
     </button>
@@ -99,9 +106,9 @@ onBeforeUnmount(() => {
           </span>
         </div>
 
-        <div class="dropdown-divider" />
+        <div v-if="isOwner && hasActiveSubscription" class="dropdown-divider" />
 
-        <NuxtLink to="/settings/users" class="dropdown-item" @click="closeMenu">
+        <NuxtLink v-if="isOwner && hasActiveSubscription" to="/settings/users" class="dropdown-item" @click="closeMenu">
           <span class="dropdown-icon">⚙</span>
           Account Settings
         </NuxtLink>

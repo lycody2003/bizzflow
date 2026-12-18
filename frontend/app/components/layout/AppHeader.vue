@@ -18,6 +18,7 @@ const pageTitle = computed(() => {
     '/purchases': 'Purchases',
     '/customers': 'Customers',
     '/reports': 'Reports',
+    '/subscription': 'Subscription',
     '/settings': 'Settings',
   }
 

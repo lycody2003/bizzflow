@@ -7,12 +7,12 @@ interface UpdateBusinessInput {
 
 class BusinessService {
   async getMyBusiness(
-    userId: string,
+    _userId: string,
     businessId: string,
   ): Promise<Record<string, unknown>> {
     const business = await Business.findOne({
       _id: businessId,
-      ownerId: userId,
+      status: "active",
     });
 
     if (!business) {

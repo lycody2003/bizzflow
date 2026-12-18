@@ -1,0 +1,30 @@
+import { Router } from "express";
+import authMiddleware from "@middlewares/auth.middleware";
+import csrfMiddleware from "@middlewares/csrf.middleware";
+import validateMiddleware from "@middlewares/validate.middleware";
+import salesController from "@controllers/v1/sales.controller";
+import salesValidation from "@validations/sales.validation";
+const router=Router();
+router.use(authMiddleware.authenticate);
+router.get("/",validateMiddleware.validate(salesValidation.list),salesController.list);
+router.post("/",csrfMiddleware.protect,validateMiddleware.validate(salesValidation.createDraft),salesController.create);
+router.get("/:id/invoice.pdf",validateMiddleware.validate(salesValidation.id),salesController.invoicePdf);
+router.get("/:id",validateMiddleware.validate(salesValidation.id),salesController.get);
+router.patch("/:id",csrfMiddleware.protect,validateMiddleware.validate(salesValidation.updateDraft),salesController.update);
+router.delete("/:id",csrfMiddleware.protect,validateMiddleware.validate(salesValidation.id),salesController.remove);
+router.post(
+  "/:id/complete",
+  csrfMiddleware.protect,
+  validateMiddleware.validate(salesValidation.complete),
+  salesController.complete,
+);
+router.post(
+  "/:id/payments/payway",
+  csrfMiddleware.protect,
+  validateMiddleware.validate(salesValidation.paywayInitiate),
+  salesController.initiatePayWayPayment,
+);
+router.post("/:id/payments",csrfMiddleware.protect,validateMiddleware.validate(salesValidation.payment),salesController.payment);
+router.post("/:id/cancel",csrfMiddleware.protect,validateMiddleware.validate(salesValidation.cancel),salesController.cancel);
+router.post("/:id/refunds",csrfMiddleware.protect,validateMiddleware.validate(salesValidation.refund),salesController.refund);
+export default router;

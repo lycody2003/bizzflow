@@ -1,260 +1,222 @@
 import mongoose from "mongoose";
 
-import Product from "@models/product.model";
-import ProductVariant from "@models/product-variant.model";
-import InventoryBalance from "@models/inventory-balance.model";
+import Purchase from "@models/purchase.model";
+import Sale from "@models/sale.model";
+import reportsService, {
+  type ReportQuery,
+} from "@services/reports/reports.service";
 
-interface CurrencyStockStats {
-  _id: "USD" | "KHR";
-  lowStockProducts: number;
-  outOfStockProducts: number;
-  inventoryCostValue: number;
-  potentialSalesValue: number;
+export interface DashboardChangeMetric {
+  previous: number;
+  changePercent: number | null;
 }
 
-interface DashboardCurrencyTotals {
-  inventoryCostValue: number;
-  potentialSalesValue: number;
+export interface DashboardActivity {
+  id: string;
+  type: "sale" | "purchase";
+  reference: string;
+  party: string;
+  amount: number;
+  currency: "USD" | "KHR";
+  occurredAt: Date;
+  href: string;
 }
 
 class DashboardService {
-  private buildStockPipeline(
-    businessObjectId: mongoose.Types.ObjectId,
-    includeVariants: boolean,
-  ) {
-    const pipeline: mongoose.PipelineStage[] = [
-      {
-        $match: {
-          businessId: businessObjectId,
-          ...(includeVariants
-            ? { variantId: { $exists: true } }
-            : { variantId: { $exists: false } }),
-        },
-      },
-    ];
-
-    if (includeVariants) {
-      pipeline.push(
-        {
-          $lookup: {
-            from: ProductVariant.collection.name,
-            let: {
-              variantId: "$variantId",
-              productId: "$productId",
-              businessId: "$businessId",
-            },
-            pipeline: [
-              {
-                $match: {
-                  $expr: {
-                    $and: [
-                      { $eq: ["$_id", "$$variantId"] },
-                      { $eq: ["$productId", "$$productId"] },
-                      { $eq: ["$businessId", "$$businessId"] },
-                      { $eq: ["$status", "active"] },
-                    ],
-                  },
-                },
-              },
-              {
-                $lookup: {
-                  from: Product.collection.name,
-                  let: {
-                    parentId: "$productId",
-                    businessId: "$businessId",
-                  },
-                  pipeline: [
-                    {
-                      $match: {
-                        $expr: {
-                          $and: [
-                            { $eq: ["$_id", "$$parentId"] },
-                            { $eq: ["$businessId", "$$businessId"] },
-                            { $eq: ["$type", "variant"] },
-                            { $eq: ["$status", "active"] },
-                          ],
-                        },
-                      },
-                    },
-                    { $project: { _id: 1 } },
-                  ],
-                  as: "activeParent",
-                },
-              },
-              { $match: { "activeParent.0": { $exists: true } } },
-              {
-                $project: {
-                  currency: 1,
-                  costPrice: 1,
-                  sellingPrice: 1,
-                  minimumStock: 1,
-                },
-              },
-            ],
-            as: "stockItem",
-          },
-        },
-        { $unwind: "$stockItem" },
-      );
-    } else {
-      pipeline.push(
-        {
-          $lookup: {
-            from: Product.collection.name,
-            let: {
-              productId: "$productId",
-              businessId: "$businessId",
-            },
-            pipeline: [
-              {
-                $match: {
-                  $expr: {
-                    $and: [
-                      { $eq: ["$_id", "$$productId"] },
-                      { $eq: ["$businessId", "$$businessId"] },
-                      { $eq: ["$type", "standard"] },
-                      { $eq: ["$status", "active"] },
-                    ],
-                  },
-                },
-              },
-              {
-                $project: {
-                  currency: 1,
-                  costPrice: 1,
-                  sellingPrice: 1,
-                  minimumStock: 1,
-                },
-              },
-            ],
-            as: "stockItem",
-          },
-        },
-        { $unwind: "$stockItem" },
-      );
-    }
-
-    pipeline.push(
-      {
-        $project: {
-          quantityOnHand: 1,
-          currency: { $ifNull: ["$stockItem.currency", "USD"] },
-          minimumStock: { $ifNull: ["$stockItem.minimumStock", 0] },
-          costPrice: { $ifNull: ["$stockItem.costPrice", 0] },
-          sellingPrice: { $ifNull: ["$stockItem.sellingPrice", 0] },
-        },
-      },
-      {
-        $group: {
-          _id: "$currency",
-          lowStockProducts: {
-            $sum: {
-              $cond: [{ $lte: ["$quantityOnHand", "$minimumStock"] }, 1, 0],
-            },
-          },
-          outOfStockProducts: {
-            $sum: { $cond: [{ $eq: ["$quantityOnHand", 0] }, 1, 0] },
-          },
-          inventoryCostValue: {
-            $sum: { $multiply: ["$costPrice", "$quantityOnHand"] },
-          },
-          potentialSalesValue: {
-            $sum: { $multiply: ["$sellingPrice", "$quantityOnHand"] },
-          },
-        },
-      },
-    );
-
-    return pipeline;
+  private addDays(dateKey: string, days: number): string {
+    const date = new Date(`${dateKey}T00:00:00.000Z`);
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.toISOString().slice(0, 10);
   }
 
-  async getOverview(businessId: string) {
-    const businessObjectId = new mongoose.Types.ObjectId(businessId);
+  private getPreviousRange(from: string, to: string) {
+    const dayCount =
+      Math.floor(
+        (Date.parse(`${to}T00:00:00.000Z`) -
+          Date.parse(`${from}T00:00:00.000Z`)) /
+          86_400_000,
+      ) + 1;
 
-    const [totalProducts, totalVariants, standardStats, variantStats] =
-      await Promise.all([
-        Product.countDocuments({
-          businessId: businessObjectId,
-          status: "active",
-        }),
-        ProductVariant.aggregate([
-          {
-            $match: {
-              businessId: businessObjectId,
-              status: "active",
-            },
-          },
-          {
-            $lookup: {
-              from: Product.collection.name,
-              let: {
-                parentId: "$productId",
-                businessId: "$businessId",
-              },
-              pipeline: [
-                {
-                  $match: {
-                    $expr: {
-                      $and: [
-                        { $eq: ["$_id", "$$parentId"] },
-                        { $eq: ["$businessId", "$$businessId"] },
-                        { $eq: ["$type", "variant"] },
-                        { $eq: ["$status", "active"] },
-                      ],
-                    },
-                  },
-                },
-                { $project: { _id: 1 } },
-              ],
-              as: "activeParent",
-            },
-          },
-          { $match: { "activeParent.0": { $exists: true } } },
-          { $count: "total" },
-        ]).then((result) => result[0]?.total ?? 0),
-        InventoryBalance.aggregate<CurrencyStockStats>(
-          this.buildStockPipeline(businessObjectId, false),
-        ),
-        InventoryBalance.aggregate<CurrencyStockStats>(
-          this.buildStockPipeline(businessObjectId, true),
-        ),
-      ]);
+    const previousTo = this.addDays(from, -1);
+    const previousFrom = this.addDays(previousTo, -(dayCount - 1));
 
-    const currencyValues: Record<"USD" | "KHR", DashboardCurrencyTotals> = {
-      USD: { inventoryCostValue: 0, potentialSalesValue: 0 },
-      KHR: { inventoryCostValue: 0, potentialSalesValue: 0 },
-    };
+    return { from: previousFrom, to: previousTo };
+  }
 
-    let lowStockProducts = 0;
-    let outOfStockProducts = 0;
+  private roundPercent(value: number): number {
+    return Math.round((value + Number.EPSILON) * 100) / 100;
+  }
 
-    for (const stats of [...standardStats, ...variantStats]) {
-      lowStockProducts += stats.lowStockProducts;
-      outOfStockProducts += stats.outOfStockProducts;
-
-      if (stats._id === "USD" || stats._id === "KHR") {
-        currencyValues[stats._id].inventoryCostValue +=
-          stats.inventoryCostValue;
-
-        currencyValues[stats._id].potentialSalesValue +=
-          stats.potentialSalesValue;
-      }
+  private percentageChange(
+    current: number,
+    previous: number,
+  ): number | null {
+    if (previous === 0) {
+      return current === 0 ? 0 : null;
     }
 
+    return this.roundPercent(((current - previous) / previous) * 100);
+  }
+
+  private comparisonMetric(
+    current: number,
+    previous: number,
+  ): DashboardChangeMetric {
     return {
-      totalProducts,
-      activeProducts: totalProducts,
-      totalVariants,
-      lowStockProducts,
-      outOfStockProducts,
-      inventoryCostValue: {
-        USD: currencyValues.USD.inventoryCostValue,
-        KHR: currencyValues.KHR.inventoryCostValue,
+      previous,
+      changePercent: this.percentageChange(current, previous),
+    };
+  }
+
+  private async getRecentActivity(
+    businessId: string,
+    currency: "USD" | "KHR",
+    start: Date,
+    end: Date,
+  ): Promise<DashboardActivity[]> {
+    const businessObjectId = new mongoose.Types.ObjectId(businessId);
+
+    const [sales, purchases] = await Promise.all([
+      Sale.find({
+        businessId: businessObjectId,
+        status: "completed",
+        currency,
+        createdAt: { $gte: start, $lte: end },
+      })
+        .sort({ completedAt: -1, createdAt: -1 })
+        .limit(6)
+        .select("invoiceNumber customer grandTotal currency completedAt createdAt")
+        .lean(),
+      Purchase.find({
+        businessId: businessObjectId,
+        status: "completed",
+        currency,
+        createdAt: { $gte: start, $lte: end },
+      })
+        .sort({ receivedAt: -1, createdAt: -1 })
+        .limit(6)
+        .select("purchaseNumber supplier grandTotal currency receivedAt createdAt")
+        .lean(),
+    ]);
+
+    const saleActivities: DashboardActivity[] = (sales as any[]).map((sale) => ({
+      id: `sale:${String(sale._id)}`,
+      type: "sale",
+      reference: sale.invoiceNumber || "Sale",
+      party:
+        sale.customer?.companyName ||
+        sale.customer?.name ||
+        sale.customer?.contactPerson ||
+        "Walk-in customer",
+      amount: Number(sale.grandTotal) || 0,
+      currency: sale.currency,
+      occurredAt: sale.completedAt ?? sale.createdAt,
+      href: `/sales/${String(sale._id)}`,
+    }));
+
+    const purchaseActivities: DashboardActivity[] = (purchases as any[]).map(
+      (purchase) => ({
+        id: `purchase:${String(purchase._id)}`,
+        type: "purchase",
+        reference: purchase.purchaseNumber || "Purchase",
+        party: purchase.supplier?.name?.trim() || "Unspecified supplier",
+        amount: Number(purchase.grandTotal) || 0,
+        currency: purchase.currency,
+        occurredAt: purchase.receivedAt ?? purchase.createdAt,
+        href: `/purchases/${String(purchase._id)}`,
+      }),
+    );
+
+    return [...saleActivities, ...purchaseActivities]
+      .sort(
+        (a, b) =>
+          new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime(),
+      )
+      .slice(0, 8);
+  }
+
+  async getOverview(businessId: string, query: ReportQuery = {}) {
+    const current = await reportsService.getReport(businessId, query);
+    const previousRange = this.getPreviousRange(
+      current.range.from,
+      current.range.to,
+    );
+
+    const previous = await reportsService.getReport(businessId, {
+      ...previousRange,
+      currency: current.range.currency,
+    });
+
+    const { start, end } = reportsService.getRangeBoundaries(
+      current.range.from,
+      current.range.to,
+      current.range.timezone,
+    );
+
+    const recentActivity = await this.getRecentActivity(
+      businessId,
+      current.range.currency,
+      start,
+      end,
+    );
+
+    const summary = {
+      netSales: current.sales.netRevenue,
+      salesOrders: current.sales.orders,
+      itemsSold: current.sales.itemsSold,
+      averageOrderValue: current.sales.averageOrderValue,
+      grossProfit: current.sales.estimatedGrossProfit,
+      marginPercent: current.sales.estimatedMarginPercent,
+      refunds: current.sales.refunds,
+      collected: current.sales.collected,
+      salesOutstanding: current.sales.outstanding,
+      purchasesTotal: current.purchases.total,
+      purchasesOrders: current.purchases.orders,
+      purchasesPaid: current.purchases.paid,
+      purchasesOutstanding: current.purchases.outstanding,
+      inventoryCostValue: current.inventory.costValue,
+      inventoryRetailValue: current.inventory.retailValue,
+      inventoryUnits: current.inventory.units,
+      inventoryItemCount: current.inventory.itemCount,
+      lowStockCount: current.inventory.lowStockCount,
+      outOfStockCount: current.inventory.outOfStockCount,
+    };
+
+    return {
+      range: current.range,
+      previousRange,
+      summary,
+      comparison: {
+        netSales: this.comparisonMetric(
+          summary.netSales,
+          previous.sales.netRevenue,
+        ),
+        salesOrders: this.comparisonMetric(
+          summary.salesOrders,
+          previous.sales.orders,
+        ),
+        averageOrderValue: this.comparisonMetric(
+          summary.averageOrderValue,
+          previous.sales.averageOrderValue,
+        ),
+        grossProfit: this.comparisonMetric(
+          summary.grossProfit,
+          previous.sales.estimatedGrossProfit,
+        ),
+        purchasesTotal: this.comparisonMetric(
+          summary.purchasesTotal,
+          previous.purchases.total,
+        ),
+        marginPoints: this.roundPercent(
+          summary.marginPercent - previous.sales.estimatedMarginPercent,
+        ),
       },
-      potentialSalesValue: {
-        USD: currencyValues.USD.potentialSalesValue,
-        KHR: currencyValues.KHR.potentialSalesValue,
-      },
+      trend: current.trend,
+      paymentMethods: current.paymentMethods,
+      topProducts: current.topProducts.slice(0, 5),
+      lowStock: current.lowStock.slice(0, 5),
+      recentActivity,
+      generatedAt: current.generatedAt,
     };
   }
 }

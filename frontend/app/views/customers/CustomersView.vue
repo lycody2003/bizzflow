@@ -14,9 +14,11 @@ import CustomerSearch from '@components/customers/CustomerSearch.vue'
 import BaseDataTable from '@components/data-table/BaseDataTable.vue'
 import BasePagination from '@components/data-table/BasePagination.vue'
 import ConfirmationDialog from '@components/common/ConfirmationDialog.vue'
+import usePermissions from '@composables/usePermissions'
 
 const { $customerService } = useNuxtApp()
 const { business, loadBusiness } = useBusiness()
+const { can } = usePermissions()
 
 const businessId = computed(() => business.value?.id ?? '')
 
@@ -245,7 +247,7 @@ onUnmounted(() => {
         <p>Manage your individual and business customers.</p>
       </div>
 
-      <button type="button" class="add-button" @click="openCreateForm">
+      <button v-if="can('customers.create')" type="button" class="add-button" @click="openCreateForm">
         <Icon name="lucide:plus" />
         Add Customer
       </button>
@@ -331,6 +333,7 @@ onUnmounted(() => {
             <td>
               <div class="row-actions">
                 <button
+                  v-if="can('customers.update')"
                   type="button"
                   title="Edit customer"
                   aria-label="Edit customer"
@@ -340,7 +343,7 @@ onUnmounted(() => {
                   <Icon name="lucide:pencil" />
                 </button>
                 <button
-                  v-if="customer.isActive"
+                  v-if="customer.isActive && can('customers.deactivate')"
                   type="button"
                   class="deactivate-action"
                   title="Deactivate customer"
@@ -350,7 +353,7 @@ onUnmounted(() => {
                   <Icon name="lucide:user-round-x" />
                 </button>
                 <button
-                  v-if="!customer.isActive"
+                  v-if="!customer.isActive && can('customers.update')"
                   type="button"
                   class="activate-action"
                   title="Activate customer"

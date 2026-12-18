@@ -27,6 +27,7 @@ class ConfigEnv {
     MONGODB_TEST_DATABASE: z.string().trim().min(1).default("bizzflow_test"),
 
     CORS_ORIGIN: z.string().default("http://localhost:3003"),
+    FRONTEND_URL: z.string().url().default("http://localhost:3003"),
 
     JWT_ACCESS_SECRET: z.string().min(32),
     JWT_ACCESS_EXPIRES_IN: z.string().default("15m"),
@@ -42,6 +43,70 @@ class ConfigEnv {
     CLOUDINARY_CLOUD_NAME: z.string().trim().min(1),
     CLOUDINARY_API_KEY: z.string().trim().min(1),
     CLOUDINARY_API_SECRET: z.string().trim().min(1),
+
+    // PayWay platform configuration
+    PAYWAY_ENABLED: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
+
+    PAYWAY_ENVIRONMENT: z.enum(["sandbox", "production"]).default("sandbox"),
+
+    // Per-business PayWay environments
+    PAYWAY_SANDBOX_BASE_URL: z
+      .string()
+      .url()
+      .default("https://checkout-sandbox.payway.com.kh"),
+
+    // Set only after PayWay/ABA confirms the official production URL.
+    PAYWAY_PRODUCTION_BASE_URL: z.string().url().optional(),
+
+    PAYWAY_BASE_URL: z
+      .string()
+      .url()
+      .default("https://checkout-sandbox.payway.com.kh"),
+
+    PAYWAY_PURCHASE_URL: z
+      .string()
+      .default("api/payment-gateway/v1/payments/purchase"),
+
+    PAYWAY_TRANSACTION_DETAIL_URL: z
+      .string()
+      .default("api/payment-gateway/v1/payments/transaction-detail"),
+
+    PAYWAY_CLOSE_TRANSACTION_URL: z
+      .string()
+      .default("api/payment-gateway/v1/payments/close-transaction"),
+
+    PAYWAY_CHECK_TRANSACTION_URL: z
+      .string()
+      .default("api/payment-gateway/v1/payments/check-transaction-2"),
+
+    PAYWAY_REFUND_URL: z
+      .string()
+      .default("api/merchant-portal/merchant-access/online-transaction/refund"),
+
+    PAYWAY_GET_LIST_URL: z
+      .string()
+      .default("api/payment-gateway/v1/payments/transaction-list-2"),
+
+    PAYWAY_EXCHANGE_RATE_URL: z
+      .string()
+      .default("api/payment-gateway/v1/exchange-rate"),
+
+    MERCHANTID: z.string().trim().default(""),
+    RSAPUBLICKEY: z.string().default(""),
+    RSAPRIVATEKEY: z.string().default(""),
+
+    PAYMENT_CREDENTIAL_ENCRYPTION_KEY: z
+      .string()
+      .transform((value) => (value === "" ? undefined : value))
+      .pipe(
+        z
+          .string()
+          .regex(/^[a-fA-F0-9]{64}$/, "Must be a 64-character hexadecimal key")
+          .optional(),
+      ),
   });
 
   private readonly config = this.validate();
@@ -96,6 +161,10 @@ class ConfigEnv {
 
   get MONGODB_TEST_DATABASE() {
     return this.config.MONGODB_TEST_DATABASE;
+  }
+
+  get FRONTEND_URL() {
+    return this.config.FRONTEND_URL;
   }
 
   get CORS_ORIGIN() {
@@ -158,6 +227,92 @@ class ConfigEnv {
 
   get CLOUDINARY_API_SECRET() {
     return this.config.CLOUDINARY_API_SECRET;
+  }
+
+  // ABA Payway
+  get PAYWAY_ENABLED() {
+    return this.config.PAYWAY_ENABLED;
+  }
+
+  get PAYWAY_ENVIRONMENT() {
+    return this.config.PAYWAY_ENVIRONMENT;
+  }
+
+  get PAYWAY_BASE_URL() {
+    return this.config.PAYWAY_BASE_URL;
+  }
+
+  /**
+   * Resolve PayWay endpoints for a specific business environment.
+   * Production URL must be explicitly configured after provider confirmation.
+   */
+  getPayWayUrls(environment: "sandbox" | "production") {
+    const baseUrl =
+      environment === "sandbox"
+        ? this.config.PAYWAY_SANDBOX_BASE_URL
+        : this.config.PAYWAY_PRODUCTION_BASE_URL;
+
+    if (!baseUrl) {
+      throw new Error("PayWay production base URL is not configured");
+    }
+
+    const resolve = (path: string) =>
+      new URL(path, `${baseUrl.replace(/\/$/, "")}/`).toString();
+
+    return {
+      baseUrl,
+      purchase: resolve(this.config.PAYWAY_PURCHASE_URL),
+      transactionDetail: resolve(this.config.PAYWAY_TRANSACTION_DETAIL_URL),
+      closeTransaction: resolve(this.config.PAYWAY_CLOSE_TRANSACTION_URL),
+      checkTransaction: resolve(this.config.PAYWAY_CHECK_TRANSACTION_URL),
+      refund: resolve(this.config.PAYWAY_REFUND_URL),
+      transactionList: resolve(this.config.PAYWAY_GET_LIST_URL),
+      exchangeRate: resolve(this.config.PAYWAY_EXCHANGE_RATE_URL),
+    };
+  }
+
+  get PAYWAY_PURCHASE_URL() {
+    return new URL(this.config.PAYWAY_PURCHASE_URL, `${this.config.PAYWAY_BASE_URL}/`).toString();
+  }
+
+  get PAYWAY_TRANSACTION_DETAIL_URL() {
+    return new URL(this.config.PAYWAY_TRANSACTION_DETAIL_URL, `${this.config.PAYWAY_BASE_URL}/`).toString();
+  }
+
+  get PAYWAY_CLOSE_TRANSACTION_URL() {
+    return new URL(this.config.PAYWAY_CLOSE_TRANSACTION_URL, `${this.config.PAYWAY_BASE_URL}/`).toString();
+  }
+
+  get PAYWAY_CHECK_TRANSACTION_URL() {
+    return new URL(this.config.PAYWAY_CHECK_TRANSACTION_URL, `${this.config.PAYWAY_BASE_URL}/`).toString();
+  }
+
+  get PAYWAY_REFUND_URL() {
+    return new URL(this.config.PAYWAY_REFUND_URL, `${this.config.PAYWAY_BASE_URL}/`).toString();
+  }
+
+  get PAYWAY_GET_LIST_URL() {
+    return new URL(this.config.PAYWAY_GET_LIST_URL, `${this.config.PAYWAY_BASE_URL}/`).toString();
+  }
+
+  get PAYWAY_EXCHANGE_RATE_URL() {
+    return new URL(this.config.PAYWAY_EXCHANGE_RATE_URL, `${this.config.PAYWAY_BASE_URL}/`).toString();
+  }
+
+  get MERCHANTID() {
+    return this.config.MERCHANTID;
+  }
+
+  get RSAPUBLICKEY() {
+    return this.config.RSAPUBLICKEY;
+  }
+
+  get RSAPRIVATEKEY() {
+    return this.config.RSAPRIVATEKEY;
+  }
+
+  get PAYMENT_CREDENTIAL_ENCRYPTION_KEY() {
+    return this.config.PAYMENT_CREDENTIAL_ENCRYPTION_KEY;
   }
 }
 

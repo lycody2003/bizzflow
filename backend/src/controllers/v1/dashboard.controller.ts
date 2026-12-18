@@ -12,6 +12,7 @@ class DashboardController {
     try {
       const overview = await dashboardService.getOverview(
         req.auth!.businessId,
+        res.locals.validated.query,
       );
 
       responseHelper.success(

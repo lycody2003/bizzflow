@@ -44,6 +44,17 @@ describe('ProductForm - Object URL Lifecycle', () => {
     return mount(ProductForm, {
       props: {
         businessId: 'business-1',
+        units: [
+          {
+            id: 'unit-1',
+            businessId: 'business-1',
+            name: 'Piece',
+            symbol: 'pc',
+            isActive: true,
+            createdAt: '2026-01-01T00:00:00.000Z',
+            updatedAt: '2026-01-01T00:00:00.000Z',
+          },
+        ],
         submitting: false,
       },
     })

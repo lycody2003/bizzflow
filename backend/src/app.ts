@@ -16,8 +16,16 @@ import inventoryRoutes from "@routes/v1/inventory.routes";
 import categoryRoutes from "@routes/v1/category.routes";
 import customerRoutes from "@routes/v1/customer.routes";
 import unitRoutes from "@routes/v1/unit.routes";
+import roleRoutes from "@routes/v1/role.routes";
+import permissionRoutes from "@routes/v1/permission.routes";
 import dashboardRoutes from "@routes/v1/dashboard.routes";
 import currencyRoutes from "@routes/v1/currency.routes";
+import salesRoutes from "@routes/v1/sales.routes";
+import purchasesRoutes from "@routes/v1/purchases.routes";
+import reportsRoutes from "@routes/v1/reports.routes";
+import staffRoutes from "@routes/v1/staff.routes";
+import superAdminRoutes from "@routes/v1/superadmin.routes";
+import subscriptionRoutes from "@routes/v1/subscription.routes";
 
 import notFoundMiddleware from "@middlewares/not-found.middleware";
 import errorMiddleware from "@middlewares/error.middleware";
@@ -59,8 +67,16 @@ class App {
     this.app.use(`${configEnv.API_BASE_PATH}/categories`, categoryRoutes);
     this.app.use(`${configEnv.API_BASE_PATH}/customers`, customerRoutes);
     this.app.use(`${configEnv.API_BASE_PATH}/units`, unitRoutes);
+    this.app.use(`${configEnv.API_BASE_PATH}/roles`, roleRoutes);
+    this.app.use(`${configEnv.API_BASE_PATH}/permissions`, permissionRoutes);
     this.app.use(`${configEnv.API_BASE_PATH}/dashboard`, dashboardRoutes);
     this.app.use(`${configEnv.API_BASE_PATH}/currency`, currencyRoutes);
+    this.app.use(`${configEnv.API_BASE_PATH}/sales`, salesRoutes);
+    this.app.use(`${configEnv.API_BASE_PATH}/purchases`, purchasesRoutes);
+    this.app.use(`${configEnv.API_BASE_PATH}/reports`, reportsRoutes);
+    this.app.use(`${configEnv.API_BASE_PATH}/staff`, staffRoutes);
+    this.app.use(`${configEnv.API_BASE_PATH}/superadmin`, superAdminRoutes);
+    this.app.use(`${configEnv.API_BASE_PATH}/subscription`, subscriptionRoutes);
   }
 
   private initializeNotFound(): void {

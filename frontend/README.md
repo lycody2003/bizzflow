@@ -1,75 +1,33 @@
-# Nuxt Minimal Starter
+# BizzFlow Frontend
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Nuxt 4 frontend for the BizzFlow SaaS POS and business management platform.
+It contains both the business workspace and the separate Super Admin console.
 
-## Setup
+For full setup, architecture, features, environment variables, API details, and
+deployment guidance, see the [root README](../README.md).
 
-Make sure to install dependencies:
+## Local development
+
+Create `.env` in this directory:
+
+```env
+NUXT_PUBLIC_API_BASE=http://localhost:5050/api/v1
+```
+
+Then install dependencies and start the Nuxt dev server:
 
 ```bash
-# npm
 npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
 npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
+The frontend runs at `http://localhost:3003` and the Super Admin console is at
+`http://localhost:3003/superadmin/login`.
 
-Build the application for production:
+## Checks
 
 ```bash
-# npm
+npm run type-check
+npm test
 npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
 ```
-
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.

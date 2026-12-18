@@ -1,3 +1,4 @@
+
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -6,5 +7,10 @@ export default defineConfig({
   },
   test: {
     restoreMocks: true,
+    exclude: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/backups/**",
+    ],
   },
 });

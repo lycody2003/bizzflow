@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import useAuthStore from '@stores/auth.store'
+import usePermissions from '@composables/usePermissions'
 
 const authStore = useAuthStore()
+const { isOwner, hasActiveSubscription, can } = usePermissions()
 
 const user = computed(() => authStore.user.value)
 
@@ -27,24 +29,34 @@ interface NavigationItem {
   icon: string
 }
 
-const mainNavigation: NavigationItem[] = [
-  { label: 'Dashboard', path: '/', icon: 'layout-dashboard' },
-  { label: 'Products', path: '/products', icon: 'package' },
-  { label: 'Categories', path: '/categories', icon: 'tags' },
-  { label: 'Inventory', path: '/inventory', icon: 'warehouse' },
-  { label: 'Sales', path: '/sales', icon: 'shopping-cart' },
-  { label: 'Purchases', path: '/purchases', icon: 'shopping-bag' },
-  { label: 'Customers', path: '/customers', icon: 'users' },
-  { label: 'Reports', path: '/reports', icon: 'chart-no-axes-combined' },
+const navigationItems: Array<
+  NavigationItem & { permission?: string; ownerOnly?: boolean }
+> = [
+  { label: 'Dashboard', path: '/', icon: 'layout-dashboard', permission: 'dashboard.view' },
+  { label: 'Products', path: '/products', icon: 'package', permission: 'products.view' },
+  { label: 'Categories', path: '/categories', icon: 'tags', permission: 'categories.view' },
+  { label: 'Inventory', path: '/inventory', icon: 'warehouse', permission: 'inventory.view' },
+  { label: 'Sales', path: '/sales', icon: 'shopping-cart', permission: 'sales.view' },
+  { label: 'Purchases', path: '/purchases', icon: 'shopping-bag', permission: 'purchases.view' },
+  { label: 'Customers', path: '/customers', icon: 'users', permission: 'customers.view' },
+  { label: 'Reports', path: '/reports', icon: 'chart-no-axes-combined', permission: 'reports.view' },
+  { label: 'Subscription', path: '/subscription', icon: 'badge-dollar-sign', ownerOnly: true },
 ]
+
+const mainNavigation = computed(() =>
+  navigationItems.filter(item =>
+    item.ownerOnly ? isOwner.value : can(item.permission ?? ''),
+  ),
+)
 
 const settingsChildren: NavigationItem[] = [
   { label: 'User Account', path: '/settings/users', icon: 'users' },
-  { label: 'Business Account', path: '/settings/business', icon: 'building-2' },
+  { label: 'Staff', path: '/settings/staff', icon: 'user-round-cog' },
+  { label: 'Business Account', path: '/settings/business', icon: 'building' },
+  { label: 'Payment Integration', path: '/settings/payment-integration', icon: 'credit-card' },
   { label: 'Units Setup', path: '/settings/units', icon: 'ruler' },
   { label: 'Currency', path: '/settings/currency', icon: 'coins' },
   { label: 'Roles', path: '/settings/roles', icon: 'shield-check' },
-  { label: 'Permissions', path: '/settings/permissions', icon: 'lock-keyhole' },
 ]
 
 const isSettingsRoute = computed(() => route.path.startsWith('/settings'))
@@ -127,7 +139,7 @@ const handleToggle = () => {
             </span>
           </NuxtLink>
 
-          <button type="button" class="navigation-item settings-toggle" :class="{ active: isSettingsRoute }"
+          <button v-if="isOwner && hasActiveSubscription" type="button" class="navigation-item settings-toggle" :class="{ active: isSettingsRoute }"
             :title="isCollapsed && !isMobileOpen ? 'Settings' : undefined" :aria-expanded="isSettingsExpanded"
             aria-controls="settings-submenu" @click="toggleSettings">
             <Icon name="lucide:settings" class="navigation-icon" />
@@ -138,7 +150,7 @@ const handleToggle = () => {
               :name="isSettingsExpanded ? 'lucide:chevron-down' : 'lucide:chevron-right'" class="submenu-chevron" />
           </button>
 
-          <div v-if="isSettingsExpanded && (!isCollapsed || isMobileOpen)" id="settings-submenu"
+          <div v-if="isOwner && hasActiveSubscription && isSettingsExpanded && (!isCollapsed || isMobileOpen)" id="settings-submenu"
             class="settings-submenu">
             <NuxtLink v-for="item in settingsChildren" :key="item.path" :to="item.path"
               class="navigation-item submenu-item" :class="{ active: isActive(item.path) }" @click="handleNavigation">

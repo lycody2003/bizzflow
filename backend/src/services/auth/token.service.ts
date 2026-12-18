@@ -7,7 +7,7 @@ import AppError from "@shared-errors/app.error";
 interface AccessTokenPayload {
   sub: string;
   email: string;
-  type: "access";
+  type: "access" | "superadmin";
 }
 
 interface VerifiedAccessToken {
@@ -22,11 +22,14 @@ interface RefreshTokenResult {
 }
 
 class TokenService {
-  generateAccessToken(payload: { userId: string; email: string }): string {
+  private signAccessToken(
+    payload: { userId: string; email: string },
+    type: AccessTokenPayload["type"],
+  ): string {
     const tokenPayload: AccessTokenPayload = {
       sub: payload.userId,
       email: payload.email,
-      type: "access",
+      type,
     };
 
     return jwt.sign(tokenPayload, configEnv.JWT_ACCESS_SECRET, {
@@ -36,7 +39,21 @@ class TokenService {
     });
   }
 
-  verifyAccessToken(token: string): VerifiedAccessToken {
+  generateAccessToken(payload: { userId: string; email: string }): string {
+    return this.signAccessToken(payload, "access");
+  }
+
+  generateSuperAdminAccessToken(payload: {
+    userId: string;
+    email: string;
+  }): string {
+    return this.signAccessToken(payload, "superadmin");
+  }
+
+  private verifyAccessTokenOfType(
+    token: string,
+    expectedType: AccessTokenPayload["type"],
+  ): VerifiedAccessToken {
     try {
       const decoded = jwt.verify(token, configEnv.JWT_ACCESS_SECRET, {
         algorithms: ["HS256"],
@@ -46,7 +63,7 @@ class TokenService {
         typeof decoded === "string" ||
         !decoded.sub ||
         typeof decoded.email !== "string" ||
-        decoded.type !== "access"
+        decoded.type !== expectedType
       ) {
         throw new AppError("Invalid access token", 401);
       }
@@ -62,6 +79,14 @@ class TokenService {
 
       throw new AppError("Invalid or expired access token", 401);
     }
+  }
+
+  verifyAccessToken(token: string): VerifiedAccessToken {
+    return this.verifyAccessTokenOfType(token, "access");
+  }
+
+  verifySuperAdminAccessToken(token: string): VerifiedAccessToken {
+    return this.verifyAccessTokenOfType(token, "superadmin");
   }
 
   generateRefreshToken(): RefreshTokenResult {

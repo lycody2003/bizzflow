@@ -1,77 +1,76 @@
-
-import app from '@app'
-import database from '@configs/database'
-import configEnv from '@configs/env'
+import app from "@app";
+import database from "@configs/database";
+import configEnv from "@configs/env";
 
 class Server {
-  private server: ReturnType<typeof app.listen> | null = null
-  private isShuttingDown = false
+  private server: ReturnType<typeof app.listen> | null = null;
+  private isShuttingDown = false;
 
   async start(): Promise<void> {
     try {
-      await database.connect()
+      await database.connect();
 
-      this.server = app.listen(configEnv.PORT)
+      this.server = app.listen(configEnv.PORT);
 
-      this.server.on('listening', () => {
-        console.log('--------------------------------')
-        console.log(`${configEnv.APP_NAME} Backend Started`)
-        console.log(`Version: ${configEnv.APP_VERSION}`)
-        console.log(`Environment: ${configEnv.NODE_ENV}`)
-        console.log(`Port: ${configEnv.PORT}`)
-        console.log(`API: ${configEnv.API_BASE_PATH}`)
-        console.log('--------------------------------')
-      })
+      this.server.on("listening", () => {
+        console.log("--------------------------------");
+        console.log(`${configEnv.APP_NAME} Backend Started`);
+        console.log(`Version: ${configEnv.APP_VERSION}`);
+        console.log(`Environment: ${configEnv.NODE_ENV}`);
+        console.log(`Port: ${configEnv.PORT}`);
+        console.log(`API: ${configEnv.API_BASE_PATH}`);
+        console.log("--------------------------------");
+      });
 
-      this.server.on('error', (error) => {
-        console.error('[HTTP Server Error]:', error)
-        process.exitCode = 1
-        void this.shutdown()
-      })
+      this.server.on("error", (error) => {
+        console.error("[HTTP Server Error]:", error);
+        void this.shutdown(1);
+      });
 
-      process.once('SIGINT', () => {
-        void this.shutdown()
-      })
+      process.once("SIGINT", () => {
+        void this.shutdown(0);
+      });
 
-      process.once('SIGTERM', () => {
-        void this.shutdown()
-      })
+      process.once("SIGTERM", () => {
+        void this.shutdown(0);
+      });
     } catch (error) {
-      console.error('Failed to start application:', error)
+      console.error("Failed to start application:", error);
 
-      await database.disconnect()
-      process.exitCode = 1
+      await database.disconnect();
+      process.exitCode = 1;
     }
   }
 
-  private async shutdown(): Promise<void> {
-    if (this.isShuttingDown) return
+  private async shutdown(exitCode = 0): Promise<void> {
+    if (this.isShuttingDown) return;
 
-    this.isShuttingDown = true
+    this.isShuttingDown = true;
 
-    console.log(`Shutting down ${configEnv.APP_NAME}...`)
+    console.log(`Shutting down ${configEnv.APP_NAME}...`);
 
     try {
       if (this.server?.listening) {
         await new Promise<void>((resolve, reject) => {
           this.server!.close((error) => {
-            if (error) reject(error)
-            else resolve()
-          })
-        })
+            if (error) reject(error);
+            else resolve();
+          });
+        });
       }
 
-      await database.disconnect()
+      await database.disconnect();
 
-      console.log(`${configEnv.APP_NAME} shutdown completed.`)
-      process.exit(0)
+      console.log(`${configEnv.APP_NAME} shutdown completed.`);
     } catch (error) {
-      console.error('Shutdown failed:', error)
-      process.exit(1)
+      console.error("Shutdown failed:", error);
+      exitCode = 1;
+    } finally {
+      process.exitCode = exitCode;
     }
   }
 }
 
-const server = new Server()
+const server = new Server();
 
-void server.start()
+void server.start();

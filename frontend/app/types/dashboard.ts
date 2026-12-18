@@ -1,89 +1,77 @@
+import type {
+  ReportCurrency,
+  ReportLowStockItem,
+  ReportPaymentMethod,
+  ReportRange,
+  ReportTopProduct,
+  ReportTrendPoint,
+} from '~/types/reports'
 
-export type DashboardCurrency = "USD" | "KHR";
+export type DashboardCurrency = ReportCurrency
 
-export interface DashboardBusiness {
-  id: string;
-  name: string;
-  logoUrl: string | null;
-  role: string;
+export interface DashboardFilters {
+  from?: string
+  to?: string
+  currency?: DashboardCurrency
 }
 
-export interface DashboardStat {
-  id: string;
-  title: string;
-  value: number;
-  valueType: "number" | "currency";
-  currency?: DashboardCurrency;
-  change: number;
-  description: string;
-  icon: string;
-  variant: "blue" | "green" | "orange" | "purple";
+export interface DashboardComparisonMetric {
+  previous: number
+  changePercent: number | null
 }
 
-export type SalesPeriod = "7days" | "30days" | "12months";
-
-export interface SalesChartData {
-  label: string;
-  sales: number;
+export interface DashboardSummary {
+  netSales: number
+  salesOrders: number
+  itemsSold: number
+  averageOrderValue: number
+  grossProfit: number
+  marginPercent: number
+  refunds: number
+  collected: number
+  salesOutstanding: number
+  purchasesTotal: number
+  purchasesOrders: number
+  purchasesPaid: number
+  purchasesOutstanding: number
+  inventoryCostValue: number
+  inventoryRetailValue: number
+  inventoryUnits: number
+  inventoryItemCount: number
+  lowStockCount: number
+  outOfStockCount: number
 }
 
-export type TransactionType = "Sale" | "Purchase" | "Expense" | "Refund";
-
-export type FinancialDirection = "inflow" | "outflow";
-
-export type TransactionStatus = "Completed" | "Pending" | "Cancelled";
-
-export interface DashboardTransaction {
-  id: string;
-  businessId: string;
-  reference: string;
-  type: TransactionType;
-  direction: FinancialDirection;
-  contact: string;
-  date: string;
-  amount: number;
-  currency: DashboardCurrency;
-  status: TransactionStatus;
-}
-
-export interface DashboardTopProduct {
-  id: string;
-  businessId: string;
-  name: string;
-  sku: string;
-  unitsSold: number;
-  revenue: number;
-  currency: DashboardCurrency;
-  color: string;
-  initials: string;
-}
-
-export interface DashboardLowStockProduct {
-  id: string;
-  businessId: string;
-  name: string;
-  sku: string;
-  currentStock: number;
-  minimumStock: number;
-  unit: string;
-}
-
-export interface DashboardSalesResponse {
-  currency: DashboardCurrency;
-  data: SalesChartData[];
-}
-
-export interface DashboardCurrencyValues {
-  USD: number;
-  KHR: number;
+export interface DashboardActivity {
+  id: string
+  type: 'sale' | 'purchase'
+  reference: string
+  party: string
+  amount: number
+  currency: DashboardCurrency
+  occurredAt: string
+  href: string
 }
 
 export interface DashboardOverview {
-  totalProducts: number;
-  activeProducts: number;
-  totalVariants: number;
-  lowStockProducts: number;
-  outOfStockProducts: number;
-  inventoryCostValue: DashboardCurrencyValues;
-  potentialSalesValue: DashboardCurrencyValues;
+  range: ReportRange
+  previousRange: {
+    from: string
+    to: string
+  }
+  summary: DashboardSummary
+  comparison: {
+    netSales: DashboardComparisonMetric
+    salesOrders: DashboardComparisonMetric
+    averageOrderValue: DashboardComparisonMetric
+    grossProfit: DashboardComparisonMetric
+    purchasesTotal: DashboardComparisonMetric
+    marginPoints: number
+  }
+  trend: ReportTrendPoint[]
+  paymentMethods: ReportPaymentMethod[]
+  topProducts: ReportTopProduct[]
+  lowStock: ReportLowStockItem[]
+  recentActivity: DashboardActivity[]
+  generatedAt: string
 }

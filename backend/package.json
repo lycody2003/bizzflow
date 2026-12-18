@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "dev:pm2": "pm2-dev start src/server.ts --interpreter ./node_modules/.bin/tsx",
-    "build": "tsc && tsc-alias",
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "start": "node dist/server.js",
     "type-check": "tsc --noEmit",
     "migrate:product-skus": "tsx scripts/migrations/migrate-product-skus.ts",
@@ -15,6 +15,7 @@
     "migrate:inventory-indexes": "tsx scripts/migrations/migrate-inventory-indexes.ts",
     "migrate:customer-code-counters": "tsx scripts/migrations/migrate-customer-code-counters.ts",
     "migrate:customer-indexes": "tsx scripts/migrations/migrate-customer-indexes.ts",
+    "seed:superadmin": "tsx scripts/seed-superadmin.ts",
     "test": "vitest run"
   },
   "dependencies": {
@@ -31,6 +32,7 @@
     "mongoose": "^8.19.0",
     "morgan": "^1.10.0",
     "multer": "^2.5.0",
+    "playwright": "^1.65.2",
     "zod": "^4.1.0"
   },
   "devDependencies": {

@@ -35,6 +35,28 @@ class RateLimitMiddleware {
     },
   })
 
+  readonly superAdminLogin = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: {
+      success: false,
+      message: 'Too many super admin login attempts. Please try again later.',
+    },
+  })
+
+  readonly superAdminRefresh = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 20,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: {
+      success: false,
+      message: 'Too many super admin refresh requests. Please try again later.',
+    },
+  })
+
   readonly csrfToken = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 30,

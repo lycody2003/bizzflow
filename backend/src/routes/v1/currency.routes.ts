@@ -3,6 +3,7 @@ import { Router } from "express";
 import currencyController from "@controllers/v1/currency.controller";
 import authMiddleware from "@middlewares/auth.middleware";
 import csrfMiddleware from "@middlewares/csrf.middleware";
+import permissionMiddleware from "@middlewares/permission.middleware";
 import validateMiddleware from "@middlewares/validate.middleware";
 
 import {
@@ -20,6 +21,7 @@ class CurrencyRoutes {
 
   private initializeRoutes(): void {
     this.router.use(authMiddleware.authenticate);
+    this.router.use(permissionMiddleware.requireOwner);
 
     this.router.get("/", currencyController.getSettings);
 

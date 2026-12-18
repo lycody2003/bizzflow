@@ -15,6 +15,13 @@ class CookieConfig {
       }),
     }
   }
+
+  get superAdminRefreshToken(): CookieOptions {
+    return {
+      ...this.refreshToken,
+      path: `${configEnv.API_BASE_PATH}/superadmin/auth`,
+    }
+  }
 }
 
 export default new CookieConfig()

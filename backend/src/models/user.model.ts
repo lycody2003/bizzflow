@@ -6,6 +6,7 @@ export interface UserDocument extends Document {
   email: string;
   passwordHash: string;
   businessId: Types.ObjectId;
+  roleId: Types.ObjectId | null;
   avatarUrl: string | null;
   avatarPublicId: string | null;
   status: "active" | "inactive" | "suspended";
@@ -33,7 +34,6 @@ const userSchema = new Schema<UserDocument>(
     email: {
       type: String,
       required: true,
-      unique: true,
       lowercase: true,
       trim: true,
       maxlength: 254,
@@ -50,6 +50,12 @@ const userSchema = new Schema<UserDocument>(
       ref: "Business",
       required: true,
       index: true,
+    },
+
+    roleId: {
+      type: Schema.Types.ObjectId,
+      ref: "BusinessRole",
+      default: null,
     },
 
     avatarUrl: {
@@ -80,6 +86,7 @@ const userSchema = new Schema<UserDocument>(
 );
 
 userSchema.index({ email: 1 }, { unique: true });
+userSchema.index({ businessId: 1, roleId: 1 });
 
 userSchema.set("toJSON", {
   transform: (_document, returnedObject) => {

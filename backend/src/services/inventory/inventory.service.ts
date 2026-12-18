@@ -23,7 +23,12 @@ interface InventoryFilters {
 }
 
 interface MovementFilters extends InventoryFilters {
-  type?: "opening" | "adjustment_in" | "adjustment_out";
+  type?:
+    | "opening"
+    | "adjustment_in"
+    | "adjustment_out"
+    | "purchase"
+    | "purchase_return";
 }
 
 class InventoryService {

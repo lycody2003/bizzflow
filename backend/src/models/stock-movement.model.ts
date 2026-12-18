@@ -3,7 +3,11 @@ import mongoose, { Schema, type Document, type Types } from "mongoose";
 export type StockMovementType =
   | "opening"
   | "adjustment_in"
-  | "adjustment_out";
+  | "adjustment_out"
+  | "sale"
+  | "sale_restore"
+  | "purchase"
+  | "purchase_return";
 
 export interface StockMovementDocument extends Document {
   businessId: Types.ObjectId;
@@ -16,6 +20,8 @@ export interface StockMovementDocument extends Document {
   reason: string;
   performedBy: Types.ObjectId;
   idempotencyKey?: string;
+  saleId?: Types.ObjectId;
+  purchaseId?: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -38,7 +44,15 @@ const stockMovementSchema = new Schema<StockMovementDocument>(
     },
     type: {
       type: String,
-      enum: ["opening", "adjustment_in", "adjustment_out"],
+      enum: [
+        "opening",
+        "adjustment_in",
+        "adjustment_out",
+        "sale",
+        "sale_restore",
+        "purchase",
+        "purchase_return",
+      ],
       required: true,
     },
     quantity: {
@@ -79,10 +93,9 @@ const stockMovementSchema = new Schema<StockMovementDocument>(
       ref: "User",
       required: true,
     },
-    idempotencyKey: {
-      type: String,
-      trim: true,
-    },
+    idempotencyKey: { type: String, trim: true },
+    saleId: { type: Schema.Types.ObjectId, ref: "Sale", default: null },
+    purchaseId: { type: Schema.Types.ObjectId, ref: "Purchase", default: null },
   },
   {
     timestamps: true,
@@ -100,6 +113,9 @@ stockMovementSchema.index(
     },
   },
 );
+
+stockMovementSchema.index({ businessId: 1, saleId: 1, createdAt: -1 });
+stockMovementSchema.index({ businessId: 1, purchaseId: 1, createdAt: -1 });
 
 // Support business-scoped movement history.
 stockMovementSchema.index({

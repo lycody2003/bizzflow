@@ -9,6 +9,7 @@ import type {
 const props = defineProps<{
   submitting: boolean
   initialCustomer: Customer | null
+  error?: string
 }>()
 
 const emit = defineEmits<{
@@ -83,6 +84,8 @@ function handleSubmit() {
 
       <form @submit.prevent="handleSubmit">
         <div class="form-body">
+          <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+
           <label>
             Customer type
             <select v-model="form.customerType" :disabled="!!initialCustomer || submitting">
@@ -244,6 +247,16 @@ function handleSubmit() {
     background: #f8fafc;
     color: #64748b;
   }
+}
+
+.form-error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #fecdca;
+  border-radius: 6px;
+  background: #fef3f2;
+  color: #b42318;
+  font-size: 12px;
 }
 
 .form-grid {

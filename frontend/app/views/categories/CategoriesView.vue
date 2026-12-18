@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import usePermissions from '@composables/usePermissions'
 import type {
   Category,
   CreateCategoryInput,
@@ -17,6 +18,7 @@ import ConfirmationDialog from '@components/common/ConfirmationDialog.vue'
 
 const { $categoryService } = useNuxtApp()
 const { business, loadBusiness } = useBusiness()
+const { can } = usePermissions()
 
 const businessId = computed(() => business.value?.id ?? '')
 
@@ -315,6 +317,7 @@ onMounted(initialize)
       </div>
 
       <button
+        v-if="can('categories.create')"
         type="button"
         class="primary-button"
         :disabled="!businessId || saving"
@@ -418,6 +421,7 @@ onMounted(initialize)
               <div class="row-actions">
                 <template v-if="category.isActive">
                   <button
+                    v-if="can('categories.update')"
                     type="button"
                     class="icon-action edit-action"
                     title="Edit category"
@@ -429,6 +433,7 @@ onMounted(initialize)
                   </button>
 
                   <button
+                    v-if="can('categories.deactivate')"
                     type="button"
                     class="icon-action archive-action"
                     title="Deactivate category"
@@ -441,7 +446,7 @@ onMounted(initialize)
                 </template>
 
                 <button
-                  v-else
+                  v-else-if="can('categories.update')"
                   type="button"
                   class="icon-action restore-action"
                   title="Activate category"

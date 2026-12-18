@@ -29,7 +29,15 @@ class InventoryValidation {
     query: z.object({
       productId: objectIdSchema.optional(),
       variantId: objectIdSchema.optional(),
-      type: z.enum(["opening", "adjustment_in", "adjustment_out"]).optional(),
+      type: z
+        .enum([
+          "opening",
+          "adjustment_in",
+          "adjustment_out",
+          "purchase",
+          "purchase_return",
+        ])
+        .optional(),
       page: z.coerce.number().int().min(1).optional(),
       limit: z.coerce.number().int().min(1).max(100).optional(),
     }),

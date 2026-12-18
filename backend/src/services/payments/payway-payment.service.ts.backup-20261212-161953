@@ -1,0 +1,213 @@
+import { randomBytes, randomUUID } from "node:crypto";
+import mongoose from "mongoose";
+
+import Sale from "../../models/sale.model";
+import PaymentTransaction from "../../models/payment-transaction.model";
+import payWayCheckoutService from "./payway-checkout.service";
+import AppError from "../../shared/errors/app.error";
+
+export interface InitiatePayWayPaymentInput {
+  businessId: string;
+  saleId: string;
+  idempotencyKey: string;
+}
+
+export interface PayWayPaymentResult {
+  paymentTransactionId: string;
+  status: string;
+  amount: string;
+  currency: string;
+  qrString: string | null;
+  merchantTransactionId: string | null;
+}
+
+export class PayWayPaymentService {
+  async initiatePayment(
+    input: InitiatePayWayPaymentInput,
+  ): Promise<PayWayPaymentResult> {
+    const { businessId, saleId, idempotencyKey } = input;
+
+    if (!mongoose.isValidObjectId(businessId) ||
+        !mongoose.isValidObjectId(saleId)) {
+      throw new AppError("Invalid business or sale ID.", 400);
+    }
+
+    if (
+      !idempotencyKey?.trim() ||
+      idempotencyKey.length > 128
+    ) {
+      throw new AppError("A valid idempotency key is required.", 400);
+    }
+
+    // 1. Return an existing transaction for an idempotent retry.
+    const existing = await PaymentTransaction.findOne({
+      businessId,
+      idempotencyKey,
+    });
+
+    if (existing) {
+      if (existing.saleId.toString() !== saleId) {
+        throw new AppError(
+          "This idempotency key belongs to another sale.",
+          409,
+        );
+      }
+
+      return this.toResult(existing);
+    }
+
+    // 2. Load the authoritative sale.
+    const sale = await Sale.findOne({
+      _id: saleId,
+      businessId,
+      status: "draft",
+    });
+
+    if (!sale) {
+      throw new AppError("Draft sale not found.", 404);
+    }
+
+    if (sale.payments?.length) {
+      throw new AppError(
+        "This sale already has a payment.",
+        409,
+      );
+    }
+
+    const amount = Number(sale.grandTotal);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      throw new AppError("Sale amount must be greater than zero.", 400);
+    }
+
+    if (sale.currency !== "USD" && sale.currency !== "KHR") {
+      throw new AppError("Unsupported sale currency.", 400);
+    }
+
+    // 3. Acquire an atomic reservation for this sale.
+    const lockToken = randomUUID();
+
+    const reservedSale = await Sale.findOneAndUpdate(
+      {
+        _id: saleId,
+        businessId,
+        status: "draft",
+        paymentReservation: null,
+      },
+      {
+        $set: {
+          paymentReservation: {
+            idempotencyKey,
+            lockToken,
+            createdAt: new Date(),
+          },
+        },
+      },
+      { new: true },
+    );
+
+    if (!reservedSale) {
+      throw new AppError(
+        "Another payment attempt is already in progress for this sale.",
+        409,
+      );
+    }
+
+    // 4. Generate trusted provider transaction fields.
+    const merchantTransactionId =
+      `S${Date.now().toString(36)}${randomBytes(3).toString("hex")}`
+        .toUpperCase()
+        .slice(0, 20);
+
+    const reqTime = new Date()
+      .toISOString()
+      .replace(/[-:TZ.]/g, "")
+      .slice(0, 14);
+
+    let transaction: InstanceType<typeof PaymentTransaction>;
+
+    try {
+      transaction = await PaymentTransaction.create({
+        businessId,
+        saleId,
+        provider: "payway",
+        amount: mongoose.Types.Decimal128.fromString(
+          sale.grandTotal,
+        ),
+        currency: sale.currency,
+        status: "pending",
+        saleCompletionStatus: "pending",
+        idempotencyKey,
+        merchantTransactionId,
+      });
+    } catch (error) {
+      // No provider request has been sent yet.
+      await Sale.updateOne(
+        {
+          _id: saleId,
+          businessId,
+          "paymentReservation.lockToken": lockToken,
+        },
+        { $set: { paymentReservation: null } },
+      );
+
+      throw error;
+    }
+
+    // 5. Create the KHQR checkout.
+    // Sandbox only. Production activation requires a separate approval.
+    try {
+      const providerResponse =
+        await payWayCheckoutService.createCheckout({
+          businessId,
+          environment: "sandbox",
+          purchase: {
+            req_time: reqTime,
+            tran_id: merchantTransactionId,
+            amount: sale.grandTotal,
+            currency: sale.currency,
+            type: "purchase",
+            payment_option: "abapay_khqr",
+          },
+        });
+
+      const qrString =
+        typeof providerResponse.qrString === "string"
+          ? providerResponse.qrString
+          : null;
+
+      const providerTransactionId =
+        typeof providerResponse.transaction_id === "string"
+          ? providerResponse.transaction_id
+          : null;
+
+      transaction.qrString = qrString;
+      transaction.providerTransactionId =
+        providerTransactionId;
+
+      await transaction.save();
+
+      return this.toResult(transaction);
+    } catch (error) {
+      // Provider state may be unknown. Keep both the pending
+      // transaction and reservation until reconciliation.
+      throw error;
+    }
+  }
+
+  private toResult(
+    transaction: InstanceType<typeof PaymentTransaction>,
+  ): PayWayPaymentResult {
+    return {
+      paymentTransactionId: transaction._id.toString(),
+      status: transaction.status,
+      amount: transaction.amount.toString(),
+      currency: transaction.currency,
+      qrString: transaction.qrString ?? null,
+      merchantTransactionId:
+        transaction.merchantTransactionId ?? null,
+    };
+  }
+}
+
+export default new PayWayPaymentService();

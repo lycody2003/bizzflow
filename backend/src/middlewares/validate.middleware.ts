@@ -10,7 +10,7 @@ class ValidateMiddleware {
       next: NextFunction,
     ): void => {
       const result = schema.safeParse({
-        body: req.body,
+        body: req.body ?? {},
         query: req.query,
         params: req.params,
       })

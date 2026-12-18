@@ -35,7 +35,6 @@ const businessSchema = new Schema<BusinessDocument>(
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
-      unique: true,
     },
 
     status: {

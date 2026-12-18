@@ -4,6 +4,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 
 import BaseDataTable from '@components/data-table/BaseDataTable.vue'
 import ConfirmationDialog from '@components/common/ConfirmationDialog.vue'
+import usePermissions from '@composables/usePermissions'
 
 import type { ProductVariant, ProductStatus } from '@app-types/product'
 
@@ -18,6 +19,7 @@ const emit = defineEmits<{
 }>()
 
 const { $productVariantService } = useNuxtApp()
+const { can } = usePermissions()
 
 const variants = ref<ProductVariant[]>([])
 const filterStatus = ref<'all' | ProductStatus>('all')
@@ -197,6 +199,7 @@ onMounted(() => {
       </div>
 
       <button
+        v-if="can('products.create')"
         type="button"
         class="create-button"
         @click="emit('create')"
@@ -334,6 +337,7 @@ onMounted(() => {
             <div class="row-actions">
               <template v-if="variant.status === 'active'">
                 <button
+                  v-if="can('products.update')"
                   type="button"
                   class="icon-action edit-action"
                   title="Edit variant"
@@ -345,6 +349,7 @@ onMounted(() => {
                 </button>
 
                 <button
+                  v-if="can('products.deactivate')"
                   type="button"
                   class="icon-action archive-action"
                   title="Deactivate variant"
@@ -357,7 +362,7 @@ onMounted(() => {
               </template>
 
               <button
-                v-else
+                v-else-if="can('products.deactivate')"
                 type="button"
                 class="icon-action restore-action"
                 title="Restore variant"

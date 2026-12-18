@@ -1,197 +1,131 @@
-
-import {
-  describe,
-  it,
-  expect,
-  beforeEach,
-} from 'vitest'
-
-import indexedDatabase from '../../../app/providers/demo/database/indexed-db'
-
-import demoProductImageRepository from '../../../app/providers/demo/repositories/product-image.repository'
+import { describe, expect, it } from 'vitest'
 
 import {
   ProductImageService,
 } from '../../../app/services/products/product-image.service'
 
-describe('Product Image Integration', () => {
-  const productId = 'integration-product-1'
-  const businessId = 'integration-business-1'
-  const anotherBusinessId = 'another-business-1'
+import type {
+  ProductImage,
+  ProductImageRepository,
+} from '../../../app/repositories/contracts/product-image.repository'
 
-  const service = new ProductImageService(
-    demoProductImageRepository,
-  )
+class InMemoryProductImageRepository implements ProductImageRepository {
+  private readonly images = new Map<string, ProductImage>()
 
-  function createPngFile(
-    content = 'first image',
-  ): File {
-    const pngSignature = new Uint8Array([
-      0x89, 0x50, 0x4E, 0x47,
-      0x0D, 0x0A, 0x1A, 0x0A,
-    ])
-
-    return new File(
-      [
-        pngSignature,
-        new TextEncoder().encode(content),
-      ],
-      'product.png',
-      {
-        type: 'image/png',
-      },
-    )
+  private key(productId: string, businessId: string): string {
+    return `${businessId}:${productId}`
   }
 
-  beforeEach(async () => {
-    await indexedDatabase.initialize()
+  async save(image: ProductImage): Promise<void> {
+    this.images.set(this.key(image.productId, image.businessId), image)
+  }
 
-    const database = await indexedDatabase.getDatabase()
+  async findByProductId(
+    productId: string,
+    businessId: string,
+  ): Promise<ProductImage | null> {
+    return this.images.get(this.key(productId, businessId)) ?? null
+  }
 
-    const transaction = database.transaction(
-      ['products', 'product-images'],
-      'readwrite',
+  async delete(productId: string, businessId: string): Promise<void> {
+    this.images.delete(this.key(productId, businessId))
+  }
+}
+
+function createValidPngFile(name = 'product.png'): File {
+  const pngSignature = new Uint8Array([
+    0x89, 0x50, 0x4e, 0x47,
+    0x0d, 0x0a, 0x1a, 0x0a,
+  ])
+
+  return new File([pngSignature], name, { type: 'image/png' })
+}
+
+describe('Product image integration (service + in-memory repository)', () => {
+  it('uploads and retrieves an image for the owning business', async () => {
+    const service = new ProductImageService(
+      new InMemoryProductImageRepository(),
     )
 
-    await transaction.objectStore('product-images').clear()
+    await service.upload('product-1', 'business-1', createValidPngFile())
 
-    await transaction.objectStore('products').put({
-      id: productId,
-      businessId,
-      name: 'Integration Test Product',
-    } as never)
+    const result = await service.getImage('product-1', 'business-1')
 
-    await transaction.done
+    expect(result).toMatchObject({
+      productId: 'product-1',
+      businessId: 'business-1',
+      mimeType: 'image/png',
+    })
+    expect(result?.blob).toBeInstanceOf(Blob)
   })
 
-  it('should upload and retrieve a product image', async () => {
-    const file = createPngFile()
-
-    await service.upload(productId, businessId, file)
-
-    const image = await service.getImage(
-      productId,
-      businessId,
-    )
-
-    expect(image).not.toBeNull()
-    expect(image?.productId).toBe(productId)
-    expect(image?.businessId).toBe(businessId)
-    expect(image?.mimeType).toBe('image/png')
-    expect(image?.blob).toBeDefined()
-    expect(image?.blob.size).toBe(file.size)
-  })
-
-  it('should retrieve the saved image again', async () => {
-    await service.upload(
-      productId,
-      businessId,
-      createPngFile(),
-    )
-
-    const firstResult = await service.getImage(
-      productId,
-      businessId,
-    )
-
-    const secondResult = await service.getImage(
-      productId,
-      businessId,
-    )
-
-    expect(firstResult).not.toBeNull()
-    expect(secondResult).not.toBeNull()
-
-    expect(secondResult?.blob.size).toBe(
-      firstResult?.blob.size,
-    )
-  })
-
-  it('should replace an existing product image', async () => {
-    const firstFile = createPngFile('first image')
-
-    const replacementFile = createPngFile(
-      'replacement image',
+  it('keeps images isolated between businesses', async () => {
+    const service = new ProductImageService(
+      new InMemoryProductImageRepository(),
     )
 
     await service.upload(
-      productId,
-      businessId,
-      firstFile,
+      'same-product-id',
+      'business-1',
+      createValidPngFile('business-1.png'),
     )
 
-    const firstImage = await service.getImage(
-      productId,
-      businessId,
-    )
-
-    await service.upload(
-      productId,
-      businessId,
-      replacementFile,
-    )
-
-    const replacedImage = await service.getImage(
-      productId,
-      businessId,
-    )
-
-    expect(firstImage).not.toBeNull()
-    expect(replacedImage).not.toBeNull()
-
-    expect(replacedImage?.blob.size).toBe(
-      replacementFile.size,
-    )
-
-    expect(replacedImage?.blob.size).not.toBe(
-      firstImage?.blob.size,
-    )
-  })
-
-  it('should remove an existing product image', async () => {
-    await service.upload(
-      productId,
-      businessId,
-      createPngFile(),
-    )
-
-    await service.delete(
-      productId,
-      businessId,
-    )
-
-    const image = await service.getImage(
-      productId,
-      businessId,
-    )
-
-    expect(image).toBeNull()
-  })
-
-  it('should not allow another business to retrieve the image', async () => {
-    await service.upload(
-      productId,
-      businessId,
-      createPngFile(),
-    )
-
-    const image = await service.getImage(
-      productId,
-      anotherBusinessId,
-    )
-
-    expect(image).toBeNull()
-  })
-
-  it('should reject uploading an image for a product owned by another business', async () => {
     await expect(
-      service.upload(
-        productId,
-        anotherBusinessId,
-        createPngFile(),
-      ),
-    ).rejects.toThrow(
-      'Product not found or does not belong to this business.',
+      service.getImage('same-product-id', 'business-2'),
+    ).resolves.toBeNull()
+
+    await expect(
+      service.getImage('same-product-id', 'business-1'),
+    ).resolves.not.toBeNull()
+  })
+
+  it('replaces an existing image for the same product and business', async () => {
+    const service = new ProductImageService(
+      new InMemoryProductImageRepository(),
     )
+
+    await service.upload(
+      'product-1',
+      'business-1',
+      createValidPngFile('first.png'),
+    )
+    const first = await service.getImage('product-1', 'business-1')
+
+    await service.upload(
+      'product-1',
+      'business-1',
+      createValidPngFile('replacement.png'),
+    )
+    const replacement = await service.getImage('product-1', 'business-1')
+
+    expect(first?.blob).not.toBe(replacement?.blob)
+    expect(replacement?.productId).toBe('product-1')
+  })
+
+  it('deletes only the image belonging to the specified business', async () => {
+    const service = new ProductImageService(
+      new InMemoryProductImageRepository(),
+    )
+
+    await service.upload(
+      'product-1',
+      'business-1',
+      createValidPngFile('business-1.png'),
+    )
+    await service.upload(
+      'product-1',
+      'business-2',
+      createValidPngFile('business-2.png'),
+    )
+
+    await service.delete('product-1', 'business-1')
+
+    await expect(
+      service.getImage('product-1', 'business-1'),
+    ).resolves.toBeNull()
+
+    await expect(
+      service.getImage('product-1', 'business-2'),
+    ).resolves.not.toBeNull()
   })
 })

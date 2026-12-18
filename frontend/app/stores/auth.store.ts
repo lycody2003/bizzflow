@@ -39,10 +39,22 @@ export default function useAuthStore() {
         throw new Error(response.message || 'Login failed')
       }
 
-      user.value = response.data.user
+      const current = await authService.getCurrentUser()
+
+      if (!current.data) {
+        throw new Error(
+          current.message || 'Unable to load your account access.',
+        )
+      }
+
+      user.value = current.data
       isInitialized.value = true
 
-      return response.data.user
+      return current.data
+    } catch (error) {
+      authService.accessToken.value = null
+      user.value = null
+      throw error
     } finally {
       isLoading.value = false
     }
@@ -60,10 +72,22 @@ export default function useAuthStore() {
         throw new Error(response.message || 'Registration failed')
       }
 
-      user.value = response.data.user
+      const current = await authService.getCurrentUser()
+
+      if (!current.data) {
+        throw new Error(
+          current.message || 'Unable to load your account access.',
+        )
+      }
+
+      user.value = current.data
       isInitialized.value = true
 
-      return response.data.user
+      return current.data
+    } catch (error) {
+      authService.accessToken.value = null
+      user.value = null
+      throw error
     } finally {
       isLoading.value = false
     }

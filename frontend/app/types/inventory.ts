@@ -4,6 +4,10 @@ export type StockMovementType =
   | 'opening'
   | 'adjustment_in'
   | 'adjustment_out'
+  | 'sale'
+  | 'sale_restore'
+  | 'purchase'
+  | 'purchase_return'
 
 export interface InventoryProductSummary {
   _id: string
