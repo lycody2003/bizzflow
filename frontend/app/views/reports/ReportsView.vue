@@ -907,7 +907,7 @@ onBeforeUnmount(() => {
 
 .eyebrow {
   display: block;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -978,12 +978,12 @@ onBeforeUnmount(() => {
     cursor: pointer;
 
     &:hover {
-      color: #3156a3;
+      color: #2f5bff;
     }
 
     &.active {
       background: #fff;
-      color: #3156a3;
+      color: #2f5bff;
       box-shadow: 0 1px 5px rgb(16 24 40 / 10%);
     }
   }
@@ -1044,7 +1044,7 @@ onBeforeUnmount(() => {
     cursor: pointer;
 
     &.active {
-      background: #3156a3;
+      background: #2f5bff;
       color: #fff;
     }
   }
@@ -1101,7 +1101,7 @@ onBeforeUnmount(() => {
   width: 29px;
   height: 29px;
   border: 3px solid #e0e5ed;
-  border-top-color: #3156a3;
+  border-top-color: #2f5bff;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -1154,12 +1154,12 @@ onBeforeUnmount(() => {
     cursor: pointer;
 
     &:hover {
-      color: #3156a3;
+      color: #2f5bff;
     }
 
     &.active {
-      border-bottom-color: #3156a3;
-      color: #3156a3;
+      border-bottom-color: #2f5bff;
+      color: #2f5bff;
     }
   }
 }
@@ -1198,7 +1198,7 @@ onBeforeUnmount(() => {
 
 .metric-blue {
   background: #eff5ff;
-  color: #3156a3;
+  color: #2f5bff;
 }
 
 .metric-green {
@@ -1213,7 +1213,7 @@ onBeforeUnmount(() => {
 
 .metric-purple {
   background: #f4f0ff;
-  color: #6941c6;
+  color: #6c52d9;
 }
 
 .metric-label {
@@ -1291,7 +1291,7 @@ onBeforeUnmount(() => {
   padding: 5px 8px;
   border-radius: 6px;
   background: #f1f4fa;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 10px;
   font-weight: 750;
 }
@@ -1362,7 +1362,7 @@ onBeforeUnmount(() => {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: #3156a3;
+    background: #2f5bff;
   }
 }
 

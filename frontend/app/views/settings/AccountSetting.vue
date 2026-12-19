@@ -508,7 +508,7 @@ const memberSince = computed(() => {
   height: 38px;
   border-radius: 7px;
   background: #eff6ff;
-  color: #2563eb;
+  color: #2f5bff;
 }
 
 .section-content {
@@ -611,7 +611,7 @@ const memberSince = computed(() => {
 }
 
 .security-icon {
-  color: #2563eb;
+  color: #2f5bff;
   font-size: 22px;
 }
 
@@ -680,8 +680,8 @@ const memberSince = computed(() => {
     }
 
     &:focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgb(37 99 235 / 10%);
+      border-color: #2f5bff;
+      box-shadow: 0 0 0 3px rgb(47 91 255 / 10%);
     }
   }
 }
@@ -716,12 +716,12 @@ const memberSince = computed(() => {
 
 .primary-button,
 .retry-button {
-  border-color: #2563eb;
-  background: #2563eb;
+  border-color: #2f5bff;
+  background: #2f5bff;
   color: #fff;
 
   &:hover:not(:disabled) {
-    background: #1d4ed8;
+    background: #1c43d6;
   }
 }
 
@@ -764,11 +764,11 @@ const memberSince = computed(() => {
 
   &:hover {
     background: #eff6ff;
-    color: #2563eb;
+    color: #2f5bff;
   }
 
   &:focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid #2f5bff;
     outline-offset: 2px;
   }
 }

@@ -390,7 +390,7 @@ onMounted(() => {
   border: 1px solid #dbeafe;
   border-radius: 8px;
   background: #eff6ff;
-  color: #1e40af;
+  color: #1c43d6;
   font-size: 14px;
 
   p {
@@ -516,8 +516,8 @@ onMounted(() => {
     font: inherit;
 
     &:focus {
-      outline: 2px solid #bfdbfe;
-      border-color: #3b82f6;
+      outline: 2px solid #cbd9ff;
+      border-color: #5b7fff;
     }
   }
 
@@ -553,7 +553,7 @@ onMounted(() => {
 }
 
 .primary-button {
-  background: #2563eb;
+  background: #2f5bff;
   color: #fff;
 }
 

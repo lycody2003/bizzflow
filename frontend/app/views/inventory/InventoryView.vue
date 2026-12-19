@@ -740,12 +740,12 @@ onMounted(initializeInventory)
   cursor: pointer;
 
   &:hover {
-    color: #2563eb;
+    color: #2f5bff;
   }
 
   &.active {
-    border-bottom-color: #2563eb;
-    color: #2563eb;
+    border-bottom-color: #2f5bff;
+    color: #2f5bff;
     font-weight: 600;
   }
 }
@@ -821,7 +821,7 @@ onMounted(initializeInventory)
   flex-shrink: 0;
   border-radius: 9px;
   background: #eff6ff;
-  color: #2563eb;
+  color: #2f5bff;
   font-size: 21px;
 }
 
@@ -854,7 +854,7 @@ onMounted(initializeInventory)
 .text-button {
   padding: 8px 10px;
   border: 0;
-  color: #2563eb;
+  color: #2f5bff;
 }
 
 .status-badge {
@@ -919,7 +919,7 @@ onMounted(initializeInventory)
 
   &.opening {
     background: #eff6ff;
-    color: #1d4ed8;
+    color: #1c43d6;
   }
 
   &.adjustment-in {

@@ -11,6 +11,7 @@ const emit = defineEmits<{
 }>()
 
 const fileInput = ref<HTMLInputElement | null>(null)
+const validationError = ref('')
 
 const isBusy = computed(
     () => props.uploading || props.removing,
@@ -18,6 +19,7 @@ const isBusy = computed(
 
 function openFilePicker() {
     if (!isBusy.value) {
+        validationError.value = ''
         fileInput.value?.click()
     }
 }
@@ -27,6 +29,7 @@ function handleFileChange(event: Event) {
     const file = input.files?.[0]
 
     if (!file) return
+    validationError.value = ''
 
     const allowedTypes = [
         'image/jpeg',
@@ -35,13 +38,13 @@ function handleFileChange(event: Event) {
     ]
 
     if (!allowedTypes.includes(file.type)) {
-        alert('Only JPEG, PNG, and WebP images are allowed.')
+        validationError.value = 'Only JPEG, PNG, and WebP images are allowed.'
         input.value = ''
         return
     }
 
     if (file.size > 2 * 1024 * 1024) {
-        alert('Avatar must not exceed 2MB.')
+        validationError.value = 'Avatar must not exceed 2MB.'
         input.value = ''
         return
     }
@@ -63,6 +66,9 @@ function handleFileChange(event: Event) {
             <strong>Profile Avatar</strong>
 
             <p>JPEG, PNG or WebP. Maximum size 2MB.</p>
+            <p v-if="validationError" class="avatar-validation" role="alert">
+                {{ validationError }}
+            </p>
 
             <div class="avatar-buttons">
                 <button type="button" :disabled="isBusy" @click="openFilePicker">
@@ -85,6 +91,17 @@ function handleFileChange(event: Event) {
     display: flex;
     align-items: center;
     gap: 18px;
+}
+
+.avatar-actions p.avatar-validation {
+    margin: 6px 0 0;
+    padding: 7px 9px;
+    border: 1px solid #fecdca;
+    border-radius: 8px;
+    background: #fef3f2;
+    color: #b42318;
+    font-size: 10px;
+    line-height: 1.45;
 }
 
 .avatar-preview {
@@ -133,9 +150,9 @@ function handleFileChange(event: Event) {
 
     button {
         padding: 7px 12px;
-        border: 1px solid #2563eb;
+        border: 1px solid #2f5bff;
         border-radius: 6px;
-        background: #2563eb;
+        background: #2f5bff;
         color: #fff;
         font-size: 12px;
         cursor: pointer;

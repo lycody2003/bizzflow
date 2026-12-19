@@ -784,12 +784,12 @@ onMounted(async () => {
 }
 
 .primary-button {
-  border: 1px solid #3156a3;
-  background: #3156a3;
+  border: 1px solid #2f5bff;
+  background: #2f5bff;
   color: #fff;
 
   &:hover:not(:disabled) {
-    background: #274886;
+    background: #1c43d6;
   }
 }
 
@@ -855,7 +855,7 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #3156a3;
+  color: #2f5bff;
   font-weight: 750;
 
   > .iconify {
@@ -884,7 +884,7 @@ onMounted(async () => {
   text-decoration: none;
 
   &:hover {
-    color: #3156a3;
+    color: #2f5bff;
     text-decoration: underline;
   }
 }
@@ -964,9 +964,9 @@ onMounted(async () => {
     outline: none;
 
     &:focus {
-      border-color: #8da5db;
+      border-color: #a4b9f4;
       background: #fff;
-      box-shadow: 0 0 0 3px rgb(49 86 163 / 10%);
+      box-shadow: 0 0 0 3px rgb(47 91 255 / 10%);
     }
   }
 }
@@ -1028,7 +1028,7 @@ onMounted(async () => {
   height: 32px;
   border-radius: 9px;
   background: #eef4ff;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 11px;
   font-weight: 750;
 }
@@ -1098,7 +1098,7 @@ onMounted(async () => {
   padding: 0;
   border: 0;
   background: none;
-  color: #3156a3;
+  color: #2f5bff;
   cursor: pointer;
   font: inherit;
   font-size: 11px;
@@ -1162,7 +1162,7 @@ onMounted(async () => {
 }
 
 .modal-eyebrow {
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.1em;
@@ -1226,9 +1226,9 @@ onMounted(async () => {
     outline: none;
 
     &:focus {
-      border-color: #8da5db;
+      border-color: #a4b9f4;
       background: #fff;
-      box-shadow: 0 0 0 3px rgb(49 86 163 / 10%);
+      box-shadow: 0 0 0 3px rgb(47 91 255 / 10%);
     }
 
     &:disabled {
@@ -1248,7 +1248,7 @@ onMounted(async () => {
 }
 
 .role-permission-note {
-  color: #3156a3 !important;
+  color: #2f5bff !important;
   font-weight: 600;
 }
 

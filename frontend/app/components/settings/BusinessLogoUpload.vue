@@ -214,8 +214,8 @@ onBeforeUnmount(clearPreview)
 }
 
 .primary-button {
-  border: 1px solid #2563eb;
-  background: #2563eb;
+  border: 1px solid #2f5bff;
+  background: #2f5bff;
   color: #fff;
 }
 

@@ -503,7 +503,7 @@ form {
   input:focus,
   select:focus {
     outline: none;
-    border-color: #2563eb;
+    border-color: #2f5bff;
   }
 
   input:disabled,
@@ -549,8 +549,8 @@ form {
 }
 
 .submit-button {
-  border: 1px solid #2563eb;
-  background: #2563eb;
+  border: 1px solid #2f5bff;
+  background: #2f5bff;
   color: white;
 }
 

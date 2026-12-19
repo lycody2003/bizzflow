@@ -920,8 +920,8 @@ const {
 }
 
 .edit-button {
-  border-color: #2563eb;
-  background: #2563eb;
+  border-color: #2f5bff;
+  background: #2f5bff;
   color: #fff;
 }
 

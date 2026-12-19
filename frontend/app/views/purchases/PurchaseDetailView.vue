@@ -797,7 +797,7 @@ onMounted(async () => {
 
 .back-link {
   display: inline-block;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 13px;
   font-weight: 650;
   text-decoration: none;
@@ -810,7 +810,7 @@ onMounted(async () => {
 .eyebrow {
   display: block;
   margin-top: 13px;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -851,12 +851,12 @@ onMounted(async () => {
 }
 
 .primary-button {
-  border: 1px solid #3156a3;
-  background: #3156a3;
+  border: 1px solid #2f5bff;
+  background: #2f5bff;
   color: #fff;
 
   &:hover:not(:disabled) {
-    background: #274886;
+    background: #1c43d6;
   }
 }
 
@@ -912,7 +912,7 @@ onMounted(async () => {
   width: 28px;
   height: 28px;
   border: 3px solid #e0e5ed;
-  border-top-color: #3156a3;
+  border-top-color: #2f5bff;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -1050,7 +1050,7 @@ onMounted(async () => {
   height: 36px;
   border-radius: 10px;
   background: #eef4ff;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 18px;
 }
 
@@ -1135,8 +1135,8 @@ onMounted(async () => {
     resize: vertical;
 
     &:focus {
-      border-color: #8da5db;
-      box-shadow: 0 0 0 3px rgb(49 86 163 / 10%);
+      border-color: #a4b9f4;
+      box-shadow: 0 0 0 3px rgb(47 91 255 / 10%);
     }
   }
 }
@@ -1257,7 +1257,7 @@ onMounted(async () => {
 
 .payment-partial {
   background: #eff6ff;
-  color: #1d4ed8;
+  color: #1c43d6;
 }
 
 .payment-unpaid {
@@ -1422,7 +1422,7 @@ onMounted(async () => {
     }
 
     dd {
-      color: #3156a3;
+      color: #2f5bff;
       font-size: 17px;
       font-weight: 750;
     }
@@ -1483,9 +1483,9 @@ onMounted(async () => {
 }
 
 .payment-method-bank {
-  border-color: #c9d5ef;
+  border-color: #cbd9ff;
   background: #eef4ff;
-  color: #3156a3;
+  color: #2f5bff;
 
   &:hover:not(:disabled) {
     background: #e1ebff;

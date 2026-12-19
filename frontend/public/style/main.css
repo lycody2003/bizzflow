@@ -1,24 +1,23 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
   /* Brand Colors */
-  --primary-color: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-light: #eff6ff;
+  --primary-color: #2f5bff;
+  --primary-hover: #1c43d6;
+  --primary-light: #eef3ff;
 
   /* Background Colors */
-  --background-color: #f8fafc;
+  --background-color: #f3f6fb;
   --surface-color: #ffffff;
-  --surface-secondary: #f1f5f9;
+  --surface-secondary: #f4f7fc;
 
   /* Text Colors */
-  --text-primary: #0f172a;
-  --text-secondary: #64748b;
-  --text-muted: #94a3b8;
+  --text-primary: #0f1c30;
+  --text-secondary: #65748b;
+  --text-muted: #94a2b7;
 
   /* Border */
-  --border-color: #e2e8f0;
+  --border-color: #dfe7f2;
 
   /* Status Colors */
   --success-color: #16a34a;
@@ -28,20 +27,35 @@
 
   /* Typography */
   --font-family: 'Inter', sans-serif;
+  --font-display: 'Manrope', 'Inter', sans-serif;
   --font-size-base: 14px;
 
   /* Layout */
-  --sidebar-width: 260px;
-  --header-height: 70px;
+  --sidebar-width: 276px;
+  --header-height: 84px;
 
   /* Border Radius */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
 
   /* Shadows */
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
   --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+
+  /* BizzFlow POS design tokens */
+  --pos-canvas: #f3f6fb;
+  --pos-surface: #ffffff;
+  --pos-ink: #0d1b2e;
+  --pos-ink-soft: #21324a;
+  --pos-muted: #6b7b91;
+  --pos-border: #dfe7f2;
+  --pos-primary: #2f5bff;
+  --pos-primary-strong: #1c43d6;
+  --pos-primary-soft: #edf2ff;
+  --pos-accent: #c7f36b;
+  --pos-radius: 20px;
+  --pos-shadow: 0 24px 52px -34px rgb(15 32 60 / 36%);
 }
 
 /* Global Reset */

@@ -44,6 +44,11 @@ class ConfigEnv {
     CLOUDINARY_API_KEY: z.string().trim().min(1),
     CLOUDINARY_API_SECRET: z.string().trim().min(1),
 
+    SMTP_HOST: z.string().trim().min(1),
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535),
+    SMTP_USER: z.string().trim().min(1),
+    SMTP_PASS: z.string().min(1),
+
     // PayWay platform configuration
     PAYWAY_ENABLED: z
       .enum(["true", "false"])
@@ -60,11 +65,6 @@ class ConfigEnv {
 
     // Set only after PayWay/ABA confirms the official production URL.
     PAYWAY_PRODUCTION_BASE_URL: z.string().url().optional(),
-
-    PAYWAY_BASE_URL: z
-      .string()
-      .url()
-      .default("https://checkout-sandbox.payway.com.kh"),
 
     PAYWAY_PURCHASE_URL: z
       .string()
@@ -93,10 +93,6 @@ class ConfigEnv {
     PAYWAY_EXCHANGE_RATE_URL: z
       .string()
       .default("api/payment-gateway/v1/exchange-rate"),
-
-    MERCHANTID: z.string().trim().default(""),
-    RSAPUBLICKEY: z.string().default(""),
-    RSAPRIVATEKEY: z.string().default(""),
 
     PAYMENT_CREDENTIAL_ENCRYPTION_KEY: z
       .string()
@@ -209,14 +205,6 @@ class ConfigEnv {
     return this.config.NODE_ENV === "production";
   }
 
-  get IS_DEVELOPMENT() {
-    return this.config.NODE_ENV === "development";
-  }
-
-  get IS_TEST() {
-    return this.config.NODE_ENV === "test";
-  }
-
   get CLOUDINARY_CLOUD_NAME() {
     return this.config.CLOUDINARY_CLOUD_NAME;
   }
@@ -229,6 +217,22 @@ class ConfigEnv {
     return this.config.CLOUDINARY_API_SECRET;
   }
 
+  get SMTP_HOST() {
+    return this.config.SMTP_HOST;
+  }
+
+  get SMTP_PORT() {
+    return this.config.SMTP_PORT;
+  }
+
+  get SMTP_USER() {
+    return this.config.SMTP_USER;
+  }
+
+  get SMTP_PASS() {
+    return this.config.SMTP_PASS;
+  }
+
   // ABA Payway
   get PAYWAY_ENABLED() {
     return this.config.PAYWAY_ENABLED;
@@ -236,10 +240,6 @@ class ConfigEnv {
 
   get PAYWAY_ENVIRONMENT() {
     return this.config.PAYWAY_ENVIRONMENT;
-  }
-
-  get PAYWAY_BASE_URL() {
-    return this.config.PAYWAY_BASE_URL;
   }
 
   /**
@@ -269,46 +269,6 @@ class ConfigEnv {
       transactionList: resolve(this.config.PAYWAY_GET_LIST_URL),
       exchangeRate: resolve(this.config.PAYWAY_EXCHANGE_RATE_URL),
     };
-  }
-
-  get PAYWAY_PURCHASE_URL() {
-    return new URL(this.config.PAYWAY_PURCHASE_URL, `${this.config.PAYWAY_BASE_URL}/`).toString();
-  }
-
-  get PAYWAY_TRANSACTION_DETAIL_URL() {
-    return new URL(this.config.PAYWAY_TRANSACTION_DETAIL_URL, `${this.config.PAYWAY_BASE_URL}/`).toString();
-  }
-
-  get PAYWAY_CLOSE_TRANSACTION_URL() {
-    return new URL(this.config.PAYWAY_CLOSE_TRANSACTION_URL, `${this.config.PAYWAY_BASE_URL}/`).toString();
-  }
-
-  get PAYWAY_CHECK_TRANSACTION_URL() {
-    return new URL(this.config.PAYWAY_CHECK_TRANSACTION_URL, `${this.config.PAYWAY_BASE_URL}/`).toString();
-  }
-
-  get PAYWAY_REFUND_URL() {
-    return new URL(this.config.PAYWAY_REFUND_URL, `${this.config.PAYWAY_BASE_URL}/`).toString();
-  }
-
-  get PAYWAY_GET_LIST_URL() {
-    return new URL(this.config.PAYWAY_GET_LIST_URL, `${this.config.PAYWAY_BASE_URL}/`).toString();
-  }
-
-  get PAYWAY_EXCHANGE_RATE_URL() {
-    return new URL(this.config.PAYWAY_EXCHANGE_RATE_URL, `${this.config.PAYWAY_BASE_URL}/`).toString();
-  }
-
-  get MERCHANTID() {
-    return this.config.MERCHANTID;
-  }
-
-  get RSAPUBLICKEY() {
-    return this.config.RSAPUBLICKEY;
-  }
-
-  get RSAPRIVATEKEY() {
-    return this.config.RSAPRIVATEKEY;
   }
 
   get PAYMENT_CREDENTIAL_ENCRYPTION_KEY() {

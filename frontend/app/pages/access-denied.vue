@@ -98,7 +98,7 @@ async function logout() {
 
 .eyebrow {
   display: block;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -109,7 +109,7 @@ async function logout() {
   padding: 10px 20px;
   border: 0;
   border-radius: 8px;
-  background: #3156a3;
+  background: #2f5bff;
   color: #fff;
   cursor: pointer;
   font: inherit;

@@ -447,9 +447,9 @@ onUnmounted(() => {
   gap: 8px;
   min-height: 40px;
   padding: 0 15px;
-  border: 1px solid #2563eb;
+  border: 1px solid #2f5bff;
   border-radius: 7px;
-  background: #2563eb;
+  background: #2f5bff;
   color: #fff;
   font-size: 12px;
   font-weight: 500;
@@ -481,7 +481,7 @@ onUnmounted(() => {
 }
 
 .customer-code {
-  color: #2563eb;
+  color: #2f5bff;
   font-size: 12px;
   font-weight: 600;
 }

@@ -13,14 +13,25 @@ class RateLimitMiddleware {
     },
   })
 
-  readonly register = rateLimit({
-    windowMs: 60 * 60 * 1000,
+  readonly registrationOtp = rateLimit({
+    windowMs: 15 * 60 * 1000,
     limit: 5,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     message: {
       success: false,
-      message: 'Too many registration attempts. Please try again later.',
+      message: 'Too many verification code requests. Please try again later.',
+    },
+  })
+
+  readonly registrationVerify = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: {
+      success: false,
+      message: 'Too many verification attempts. Please try again later.',
     },
   })
 

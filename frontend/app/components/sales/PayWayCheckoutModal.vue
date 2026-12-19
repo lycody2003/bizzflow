@@ -414,7 +414,7 @@ onBeforeUnmount(() => {
 }
 
 .payway-eyebrow {
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -483,7 +483,7 @@ onBeforeUnmount(() => {
   width: 32px;
   height: 32px;
   border: 3px solid #dbe4f4;
-  border-top-color: #3156a3;
+  border-top-color: #2f5bff;
   border-radius: 50%;
   animation: payway-spin 0.8s linear infinite;
 }
@@ -532,7 +532,7 @@ onBeforeUnmount(() => {
   flex: 1 1 150px;
   padding: 10px 12px;
   border-radius: 8px;
-  background: #3156a3;
+  background: #2f5bff;
   color: #fff;
   font-size: 13px;
   font-weight: 600;
@@ -542,7 +542,7 @@ onBeforeUnmount(() => {
 
 .payway-link-secondary {
   background: #eef2fb;
-  color: #3156a3;
+  color: #2f5bff;
 }
 
 .payway-expiry {
@@ -585,7 +585,7 @@ onBeforeUnmount(() => {
 .payway-primary-button {
   flex: 1 1 200px;
   border: 0;
-  background: #3156a3;
+  background: #2f5bff;
   color: #fff;
 }
 

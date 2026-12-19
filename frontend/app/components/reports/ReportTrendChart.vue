@@ -137,8 +137,8 @@ function compact(value: number) {
       >
         <defs>
           <linearGradient id="report-sales-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#3156a3" stop-opacity="0.2" />
-            <stop offset="100%" stop-color="#3156a3" stop-opacity="0" />
+            <stop offset="0%" stop-color="#2f5bff" stop-opacity="0.2" />
+            <stop offset="100%" stop-color="#2f5bff" stop-opacity="0" />
           </linearGradient>
         </defs>
 
@@ -207,7 +207,7 @@ function compact(value: number) {
 }
 
 .legend-sales {
-  background: #3156a3;
+  background: #2f5bff;
 }
 
 .legend-purchases {
@@ -245,7 +245,7 @@ function compact(value: number) {
 }
 
 .trend-sales {
-  stroke: #3156a3;
+  stroke: #2f5bff;
 }
 
 .trend-purchases {

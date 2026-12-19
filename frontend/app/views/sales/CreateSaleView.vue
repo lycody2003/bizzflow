@@ -1048,7 +1048,7 @@ onMounted(async () => {
 
 <style scoped lang="scss">
 .create-sale {
-  --primary: #3156a3;
+  --primary: #2f5bff;
   --text: #172033;
   --muted: #667085;
   --border: #e8ecf2;
@@ -1222,7 +1222,7 @@ onMounted(async () => {
 
   &:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgb(49 86 163 / 10%);
+    box-shadow: 0 0 0 3px rgb(47 91 255 / 10%);
   }
 }
 
@@ -1300,7 +1300,7 @@ onMounted(async () => {
   padding: 5px 8px;
   border-radius: 5px;
   background: #eef2ff;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 10px;
   font-weight: 700;
 }
@@ -1697,9 +1697,9 @@ onMounted(async () => {
   min-height: 43px;
   margin-top: 16px;
   padding: 12px;
-  border: 1px solid #5145e5;
+  border: 1px solid #6a5cff;
   border-radius: 9px;
-  background: #5145e5;
+  background: #6a5cff;
   color: #fff;
   font-size: 12px;
   font-weight: 750;
@@ -1707,7 +1707,7 @@ onMounted(async () => {
   transition: background 0.18s ease, transform 0.18s ease;
 
   &:hover:not(:disabled) {
-    background: #4338ca;
+    background: #3b4fe0;
     transform: translateY(-1px);
     color: #fff;
   }
@@ -1749,7 +1749,7 @@ onMounted(async () => {
   padding: 4px 8px;
   border-radius: 20px;
   background: #efedff;
-  color: #5145e5;
+  color: #6a5cff;
   font-size: 10px;
   font-weight: 750;
   text-transform: capitalize;
@@ -1836,9 +1836,9 @@ onMounted(async () => {
   }
 
   &.selected {
-    border-color: #5145e5;
+    border-color: #6a5cff;
     background: #f8f7ff;
-    box-shadow: 0 0 0 2px rgb(81 69 229 / 12%);
+    box-shadow: 0 0 0 2px rgb(106 92 255 / 12%);
   }
 
   &:disabled {
@@ -1973,8 +1973,8 @@ onMounted(async () => {
    ========================================================= */
 
 .create-sale {
-  --primary: #5145e5;
-  --primary-hover: #4338ca;
+  --primary: #6a5cff;
+  --primary-hover: #3b4fe0;
   --text: #171b2e;
   --muted: #737b8c;
   --border: #e8eaf1;
@@ -2009,7 +2009,7 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #5145e5;
+  color: #6a5cff;
   font-size: 13px;
   font-weight: 700;
 }
@@ -2069,7 +2069,7 @@ onMounted(async () => {
   border: 1px solid #e9e7ff;
   border-radius: 8px;
   background: #f4f3ff;
-  color: #5145e5;
+  color: #6a5cff;
   font-size: 11px;
   font-weight: 750;
 }
@@ -2091,7 +2091,7 @@ onMounted(async () => {
 .create-sale .search:focus {
   border-color: #8b83f5;
   background: #fff;
-  box-shadow: 0 0 0 4px rgb(81 69 229 / 9%);
+  box-shadow: 0 0 0 4px rgb(106 92 255 / 9%);
 }
 
 .create-sale .category-tabs {
@@ -2114,14 +2114,14 @@ onMounted(async () => {
 .create-sale .category-tab:hover {
   border-color: #c9c5ff;
   background: #f4f3ff;
-  color: #5145e5;
+  color: #6a5cff;
 }
 
 .create-sale .category-tab.active {
-  border-color: #5145e5;
-  background: #5145e5;
+  border-color: #6a5cff;
+  background: #6a5cff;
   color: #fff;
-  box-shadow: 0 4px 10px rgb(81 69 229 / 20%);
+  box-shadow: 0 4px 10px rgb(106 92 255 / 20%);
 }
 
 .create-sale .product-grid {
@@ -2173,7 +2173,7 @@ onMounted(async () => {
   border: 1px solid #e5e2ff;
   border-radius: 7px;
   background: #fff;
-  color: #5145e5;
+  color: #6a5cff;
   font-size: 10px;
   font-weight: 750;
   box-shadow: 0 2px 6px rgb(20 20 50 / 5%);
@@ -2235,21 +2235,21 @@ onMounted(async () => {
   min-height: 40px;
   margin-top: auto;
   padding: 10px 12px;
-  border: 1px solid #5145e5;
+  border: 1px solid #6a5cff;
   border-radius: 9px;
-  background: #5145e5;
+  background: #6a5cff;
   color: #fff;
   font-size: 12px;
   font-weight: 750;
-  box-shadow: 0 3px 8px rgb(81 69 229 / 14%);
+  box-shadow: 0 3px 8px rgb(106 92 255 / 14%);
   transition: all 0.18s ease;
 }
 
 .create-sale .add-button:hover:not(:disabled) {
   transform: translateY(-1px);
-  border-color: #4338ca;
-  background: #4338ca;
-  box-shadow: 0 6px 13px rgb(81 69 229 / 22%);
+  border-color: #3b4fe0;
+  background: #3b4fe0;
+  box-shadow: 0 6px 13px rgb(106 92 255 / 22%);
 }
 
 .create-sale .add-button:disabled {
@@ -2296,7 +2296,7 @@ onMounted(async () => {
 .create-sale .variant-option.selected {
   border-color: #7569ef;
   background: #f2f0ff;
-  box-shadow: 0 0 0 2px rgb(81 69 229 / 9%);
+  box-shadow: 0 0 0 2px rgb(106 92 255 / 9%);
 }
 
 .create-sale .variant-option-name {
@@ -2378,7 +2378,7 @@ onMounted(async () => {
 .create-sale .quantity button:hover:not(:disabled) {
   border-color: #c8c2ff;
   background: #f4f3ff;
-  color: #5145e5;
+  color: #6a5cff;
 }
 
 .create-sale .quantity input {
@@ -2425,7 +2425,7 @@ onMounted(async () => {
 }
 
 .create-sale .summary-total strong {
-  color: #3730a3;
+  color: #303aab;
   font-size: 14px;
   font-weight: 800;
 }
@@ -2445,7 +2445,7 @@ onMounted(async () => {
   min-height: 45px;
   border-radius: 10px;
   background: #e9eaf0;
-  color: #3730a3;
+  color: #303aab;
   font-size: 12px;
   font-weight: 750;
 }
@@ -2589,7 +2589,7 @@ onMounted(async () => {
   border: 1px solid #dfe3ed;
   border-radius: 8px;
   background: white;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 11px;
   font-weight: 700;
 }
@@ -2600,8 +2600,8 @@ onMounted(async () => {
 }
 
 .create-sale .customer-search .create-customer-button {
-  border-color: #3156a3;
-  background: #3156a3;
+  border-color: #2f5bff;
+  background: #2f5bff;
   color: #fff;
   white-space: nowrap;
 }
@@ -2649,7 +2649,7 @@ onMounted(async () => {
 
 .create-sale .customer-select-label {
   flex-shrink: 0;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 10px;
   font-weight: 750;
 }
@@ -2707,7 +2707,7 @@ onMounted(async () => {
   a {
     display: inline-block;
     margin-top: 5px;
-    color: #3156a3;
+    color: #2f5bff;
     font-weight: 700;
   }
 }

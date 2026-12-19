@@ -574,7 +574,7 @@ onMounted(() => {
   flex-direction: column;
   gap: 12px;
   padding: 20px;
-  border: 1px solid #bfdbfe;
+  border: 1px solid #cbd9ff;
   border-radius: 8px;
   background: #eff6ff;
 }
@@ -586,12 +586,12 @@ onMounted(() => {
 }
 
 .rate-label {
-  color: #1e40af;
+  color: #1c43d6;
   font-size: 13px;
 }
 
 .rate-value {
-  color: #1d4ed8;
+  color: #1c43d6;
   font-size: 28px;
   font-weight: 700;
 }
@@ -618,9 +618,9 @@ onMounted(() => {
   justify-content: center;
   min-height: 38px;
   padding: 9px 14px;
-  border: 1px solid #2563eb;
+  border: 1px solid #2f5bff;
   border-radius: 6px;
-  background: #2563eb;
+  background: #2f5bff;
   color: #fff;
   font-size: 12px;
   font-weight: 500;

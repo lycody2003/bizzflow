@@ -26,6 +26,7 @@ import reportsRoutes from "@routes/v1/reports.routes";
 import staffRoutes from "@routes/v1/staff.routes";
 import superAdminRoutes from "@routes/v1/superadmin.routes";
 import subscriptionRoutes from "@routes/v1/subscription.routes";
+import registrationRoutes from "@routes/v1/registration.routes";
 
 import notFoundMiddleware from "@middlewares/not-found.middleware";
 import errorMiddleware from "@middlewares/error.middleware";
@@ -77,6 +78,7 @@ class App {
     this.app.use(`${configEnv.API_BASE_PATH}/staff`, staffRoutes);
     this.app.use(`${configEnv.API_BASE_PATH}/superadmin`, superAdminRoutes);
     this.app.use(`${configEnv.API_BASE_PATH}/subscription`, subscriptionRoutes);
+    this.app.use(`${configEnv.API_BASE_PATH}/registration-requests`, registrationRoutes);
   }
 
   private initializeNotFound(): void {

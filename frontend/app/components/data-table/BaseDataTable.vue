@@ -131,7 +131,7 @@ table {
 }
 
 .loading-icon {
-  color: #2563eb;
+  color: #2f5bff;
   font-size: 24px;
   animation: spin 1s linear infinite;
 }

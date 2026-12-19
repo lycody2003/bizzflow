@@ -49,39 +49,39 @@ const handleLogin = async (): Promise<void> => {
 
       <div class="brand-content">
         <NuxtLink to="/auth/login" class="brand-logo">
-          <span class="logo-icon">B</span>
+          <img src="/bizzflow-icon.png" alt="BizzFlow" class="logo-icon">
           <span>BizzFlow</span>
         </NuxtLink>
 
         <div class="brand-message">
           <span class="eyebrow">
-            BUSINESS MANAGEMENT PLATFORM
+            BIZZFLOW · RETAIL OPERATING SYSTEM
           </span>
 
           <h1>
-            Manage your business.
-            <span>Grow with confidence.</span>
+            Sell faster.
+            <span>Run the whole shop.</span>
           </h1>
 
           <p>
-            One powerful platform to manage your sales, inventory,
-            customers, and daily business operations.
+            One modern POS for sales, stock, customers, and daily
+            operations — built for growing shops and teams.
           </p>
 
           <div class="brand-features">
             <div class="feature-item">
               <span class="feature-check">✓</span>
-              Manage your business operations
+              Lightning-fast point of sale
             </div>
 
             <div class="feature-item">
               <span class="feature-check">✓</span>
-              Track sales and inventory
+              Live inventory and stock control
             </div>
 
             <div class="feature-item">
               <span class="feature-check">✓</span>
-              Make better business decisions
+              Clear reports for smarter decisions
             </div>
           </div>
         </div>
@@ -98,20 +98,20 @@ const handleLogin = async (): Promise<void> => {
       <div class="auth-form-wrapper">
         <div class="mobile-logo">
           <NuxtLink to="/auth/login" class="brand-logo">
-            <span class="logo-icon">B</span>
+            <img src="/bizzflow-icon.png" alt="BizzFlow" class="logo-icon">
             <span>BizzFlow</span>
           </NuxtLink>
         </div>
 
         <div class="form-heading">
           <span class="welcome-label">
-            WELCOME BACK
+            STAFF &amp; OWNER SIGN IN
           </span>
 
-          <h2>Sign in to your account</h2>
+          <h2>Welcome back to your counter</h2>
 
           <p>
-            Enter your details below to access your workspace.
+            Sign in to keep your store running.
           </p>
         </div>
 
@@ -233,7 +233,7 @@ const handleLogin = async (): Promise<void> => {
   overflow: hidden;
   padding: 64px clamp(32px, 6vw, 88px);
   color: #fff;
-  background: linear-gradient(145deg, #101d3b 0%, #173c78 100%);
+  background: linear-gradient(145deg, #0b1b33 0%, #163a7a 100%);
 }
 
 .brand-background {
@@ -300,7 +300,7 @@ const handleLogin = async (): Promise<void> => {
   flex-shrink: 0;
   border-radius: 12px;
   color: #fff;
-  background: #3979e8;
+  background: #2f5bff;
   font-size: 23px;
   font-weight: 800;
 }
@@ -309,7 +309,7 @@ const handleLogin = async (): Promise<void> => {
   margin: auto 0;
 
   .eyebrow {
-    color: #8bb7ff;
+    color: #a6c8ff;
     font-size: 11px;
     font-weight: 750;
     letter-spacing: 2px;
@@ -325,7 +325,7 @@ const handleLogin = async (): Promise<void> => {
 
     span {
       display: block;
-      color: #8bb7ff;
+      color: #a6c8ff;
     }
   }
 
@@ -359,7 +359,7 @@ const handleLogin = async (): Promise<void> => {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: #a7c8ff;
+  color: #a6c8ff;
   background: rgb(139 183 255 / 15%);
   font-size: 12px;
   font-weight: 700;
@@ -401,7 +401,7 @@ const handleLogin = async (): Promise<void> => {
   margin-bottom: 36px;
 
   .welcome-label {
-    color: #3979e8;
+    color: #2f5bff;
     font-size: 11px;
     font-weight: 750;
     letter-spacing: 1.8px;
@@ -463,8 +463,8 @@ const handleLogin = async (): Promise<void> => {
     }
 
     &:focus {
-      border-color: #3979e8;
-      box-shadow: 0 0 0 3px rgb(57 121 232 / 10%);
+      border-color: #2f5bff;
+      box-shadow: 0 0 0 3px rgb(47 91 255 / 10%);
     }
 
     &:disabled {
@@ -495,14 +495,14 @@ const handleLogin = async (): Promise<void> => {
   transform: translateY(-50%);
   padding: 8px 4px;
   border: 0;
-  color: #3979e8;
+  color: #2f5bff;
   background: transparent;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 
   &:hover {
-    color: #1e55b6;
+    color: #1c43d6;
   }
 }
 
@@ -559,14 +559,14 @@ const handleLogin = async (): Promise<void> => {
   border: 0;
   border-radius: 9px;
   color: #fff;
-  background: #2868d7;
+  background: #2f5bff;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.2s, transform 0.2s;
 
   &:hover:not(:disabled) {
-    background: #1e55b6;
+    background: #1c43d6;
     transform: translateY(-1px);
   }
 
@@ -613,7 +613,7 @@ const handleLogin = async (): Promise<void> => {
   font-size: 13px;
 
   a {
-    color: #2868d7;
+    color: #2f5bff;
     font-weight: 700;
     text-decoration: none;
 

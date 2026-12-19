@@ -116,8 +116,8 @@ function submit() {
     font-size: 13px;
 
     &:focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 2px rgb(37 99 235 / 10%);
+      border-color: #2f5bff;
+      box-shadow: 0 0 0 2px rgb(47 91 255 / 10%);
     }
 
     &:disabled {
@@ -162,9 +162,9 @@ function submit() {
   gap: 7px;
   min-height: 38px;
   padding: 9px 15px;
-  border: 1px solid #2563eb;
+  border: 1px solid #2f5bff;
   border-radius: 6px;
-  background: #2563eb;
+  background: #2f5bff;
   color: #fff;
   font-size: 12px;
   font-weight: 500;

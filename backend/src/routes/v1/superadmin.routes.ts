@@ -3,6 +3,7 @@ import { Router } from "express";
 import superAdminAuthController from "@controllers/v1/superadmin-auth.controller";
 import superAdminController from "@controllers/v1/superadmin.controller";
 import superAdminPaymentConfigController from "@controllers/v1/superadmin-payment-config.controller";
+import superAdminRegistrationController from "@controllers/v1/superadmin-registration.controller";
 import superAdminAuthMiddleware from "@middlewares/superadmin-auth.middleware";
 import csrfMiddleware from "@middlewares/csrf.middleware";
 import rateLimitMiddleware from "@middlewares/rate-limit.middleware";
@@ -19,6 +20,11 @@ import {
   superAdminPaymentEnvironmentSchema,
   updateSuperAdminPlanSchema,
 } from "@validations/superadmin.validation";
+import {
+  approveRegistrationSchema,
+  rejectRegistrationSchema,
+  superAdminRegistrationListSchema,
+} from "@validations/registration.validation";
 
 const router = Router();
 
@@ -54,6 +60,26 @@ router.use(superAdminAuthMiddleware.authenticate);
 
 router.get("/overview", superAdminController.getOverview);
 router.get("/module-catalog", superAdminController.getModuleCatalog);
+
+router.get(
+  "/registration-requests",
+  validateMiddleware.validate(superAdminRegistrationListSchema),
+  superAdminRegistrationController.listRequests,
+);
+
+router.post(
+  "/registration-requests/:registrationId/approve",
+  csrfMiddleware.protect,
+  validateMiddleware.validate(approveRegistrationSchema),
+  superAdminRegistrationController.approveRequest,
+);
+
+router.post(
+  "/registration-requests/:registrationId/reject",
+  csrfMiddleware.protect,
+  validateMiddleware.validate(rejectRegistrationSchema),
+  superAdminRegistrationController.rejectRequest,
+);
 
 router.get(
   "/payment-config",

@@ -1149,7 +1149,7 @@ async function downloadInvoicePdf() {
 }
 
 .back-link {
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
@@ -1308,7 +1308,7 @@ async function downloadInvoicePdf() {
   place-items: center;
   border-radius: 50%;
   background: #eff4ff;
-  color: #3156a3;
+  color: #2f5bff;
   font-weight: 700;
 }
 
@@ -1539,8 +1539,8 @@ table {
 }
 
 .primary-button {
-  border: 1px solid #3156a3;
-  background: #3156a3;
+  border: 1px solid #2f5bff;
+  background: #2f5bff;
   color: #fff;
 }
 
@@ -1635,9 +1635,9 @@ table {
 
 .print-button {
   padding: 9px 14px;
-  border: 1px solid #3156a3;
+  border: 1px solid #2f5bff;
   border-radius: 8px;
-  background: #3156a3;
+  background: #2f5bff;
   color: #fff;
   cursor: pointer;
 

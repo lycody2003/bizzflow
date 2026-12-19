@@ -367,7 +367,7 @@ onBeforeUnmount(() => {
 }
 
 .payment-eyebrow {
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 9px;
   font-weight: 750;
   letter-spacing: 0.1em;
@@ -498,7 +498,7 @@ onBeforeUnmount(() => {
     border: 1px solid #dce5f3;
     border-radius: 7px;
     background: #f8faff;
-    color: #3156a3;
+    color: #2f5bff;
     font-size: 9px;
     font-weight: 700;
     text-decoration: none;
@@ -514,8 +514,8 @@ onBeforeUnmount(() => {
 }
 
 .payment-deeplink {
-  background: #3156a3 !important;
-  border-color: #3156a3 !important;
+  background: #2f5bff !important;
+  border-color: #2f5bff !important;
   color: #fff !important;
 }
 
@@ -587,12 +587,12 @@ onBeforeUnmount(() => {
 }
 
 .payment-primary {
-  border: 1px solid #3156a3;
-  background: #3156a3;
+  border: 1px solid #2f5bff;
+  background: #2f5bff;
   color: #fff;
 
   &:hover:not(:disabled) {
-    background: #274886;
+    background: #1c43d6;
   }
 }
 
@@ -620,7 +620,7 @@ onBeforeUnmount(() => {
   > .iconify {
     flex: none;
     margin-top: 1px;
-    color: #3156a3;
+    color: #2f5bff;
     font-size: 12px;
   }
 }

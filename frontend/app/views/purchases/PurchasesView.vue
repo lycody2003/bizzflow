@@ -372,7 +372,7 @@ onMounted(async () => {
 .eyebrow {
   display: block;
   margin-bottom: 6px;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -429,16 +429,16 @@ onMounted(async () => {
   min-height: 40px;
   padding: 9px 16px;
   border-radius: 9px;
-  background: #3156a3;
+  background: #2f5bff;
   color: #fff;
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
-  box-shadow: 0 4px 10px rgb(49 86 163 / 20%);
+  box-shadow: 0 4px 10px rgb(47 91 255 / 20%);
   transition: background 0.16s ease, transform 0.16s ease;
 
   &:hover {
-    background: #274886;
+    background: #1c43d6;
     transform: translateY(-1px);
   }
 }
@@ -501,13 +501,13 @@ onMounted(async () => {
   height: 38px;
   border-radius: 10px;
   background: #f1f4fa;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 18px;
 }
 
 .overview-icon-blue {
   background: #eef4ff;
-  color: #2563eb;
+  color: #2f5bff;
 }
 
 .overview-value {
@@ -557,12 +557,12 @@ onMounted(async () => {
     cursor: pointer;
 
     &:hover {
-      color: #3156a3;
+      color: #2f5bff;
     }
 
     &.active {
       background: #fff;
-      color: #3156a3;
+      color: #2f5bff;
       box-shadow: 0 1px 5px rgb(16 24 40 / 10%);
     }
   }
@@ -596,9 +596,9 @@ onMounted(async () => {
     outline: none;
 
     &:focus {
-      border-color: #8da5db;
+      border-color: #a4b9f4;
       background: #fff;
-      box-shadow: 0 0 0 3px rgb(49 86 163 / 10%);
+      box-shadow: 0 0 0 3px rgb(47 91 255 / 10%);
     }
   }
 }
@@ -698,7 +698,7 @@ onMounted(async () => {
 
 .payment-partial {
   background: #eff6ff;
-  color: #1d4ed8;
+  color: #1c43d6;
 }
 
 .payment-unpaid {
@@ -715,7 +715,7 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 12px;
   font-weight: 650;
   text-decoration: none;

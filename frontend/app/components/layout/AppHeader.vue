@@ -1,29 +1,87 @@
-
 <script setup lang="ts">
 import { computed } from 'vue'
+import usePermissions from '@composables/usePermissions'
+import useAuthStore from '@stores/auth.store'
 
 const route = useRoute()
+const authStore = useAuthStore()
+const { can } = usePermissions()
 
 const {
   toggleSidebar,
   toggleMobileSidebar,
 } = useSidebar()
 
-const pageTitle = computed(() => {
-  const titles: Record<string, string> = {
-    '/': 'Dashboard',
-    '/products': 'Products',
-    '/inventory': 'Inventory',
-    '/sales': 'Sales',
-    '/purchases': 'Purchases',
-    '/customers': 'Customers',
-    '/reports': 'Reports',
-    '/subscription': 'Subscription',
-    '/settings': 'Settings',
+const exactPageMeta: Record<string, { title: string; eyebrow: string }> = {
+  '/': { title: 'Dashboard', eyebrow: 'Store overview' },
+  '/products': { title: 'Products', eyebrow: 'Catalogue' },
+  '/categories': { title: 'Categories', eyebrow: 'Catalogue' },
+  '/inventory': { title: 'Inventory', eyebrow: 'Stock control' },
+  '/sales': { title: 'Sales', eyebrow: 'Front counter' },
+  '/sales/new': { title: 'New sale', eyebrow: 'Front counter' },
+  '/purchases': { title: 'Purchases', eyebrow: 'Procurement' },
+  '/purchases/new': { title: 'New purchase', eyebrow: 'Procurement' },
+  '/customers': { title: 'Customers', eyebrow: 'Relationships' },
+  '/reports': { title: 'Reports', eyebrow: 'Business insights' },
+  '/subscription': { title: 'Subscription', eyebrow: 'Billing & plan' },
+  '/settings': { title: 'Settings', eyebrow: 'Workspace' },
+}
+
+const settingsTitles: Record<string, string> = {
+  users: 'User account',
+  staff: 'Staff',
+  'access-requests': 'Staff access requests',
+  business: 'Business account',
+  'payment-integration': 'Payment integration',
+  units: 'Units setup',
+  currency: 'Currency',
+  roles: 'Roles & permissions',
+  permissions: 'Permissions',
+}
+
+function resolvePageMeta(path: string) {
+  if (exactPageMeta[path]) return exactPageMeta[path]
+
+  if (path.startsWith('/products/')) {
+    return { title: 'Product details', eyebrow: 'Catalogue' }
   }
 
-  return titles[route.path] || 'BizzFlow'
-})
+  if (path.startsWith('/sales/')) {
+    return { title: 'Sale details', eyebrow: 'Front counter' }
+  }
+
+  if (path.startsWith('/purchases/')) {
+    return { title: 'Purchase details', eyebrow: 'Procurement' }
+  }
+
+  if (path.startsWith('/settings/')) {
+    const section = path.split('/')[2] || ''
+    return {
+      title: settingsTitles[section] || 'Settings',
+      eyebrow: 'Workspace settings',
+    }
+  }
+
+  return { title: 'BizzFlow', eyebrow: 'Retail workspace' }
+}
+
+const pageMeta = computed(() => resolvePageMeta(route.path))
+
+const businessName = computed(
+  () => authStore.user.value?.business?.name || 'Your workspace',
+)
+
+const subscriptionActive = computed(
+  () => authStore.user.value?.subscription?.status === 'active',
+)
+
+const planName = computed(
+  () => authStore.user.value?.subscription?.planName || 'No active plan',
+)
+
+const showNewSale = computed(
+  () => can('sales.create') && route.path !== '/sales/new',
+)
 </script>
 
 <template>
@@ -35,7 +93,7 @@ const pageTitle = computed(() => {
         aria-label="Toggle sidebar"
         @click="toggleSidebar"
       >
-        <span class="toggle-icon">☰</span>
+        <Icon name="lucide:panel-left" />
       </button>
 
       <button
@@ -44,36 +102,36 @@ const pageTitle = computed(() => {
         aria-label="Open navigation"
         @click="toggleMobileSidebar"
       >
-        <span class="toggle-icon">☰</span>
+        <Icon name="lucide:menu" />
       </button>
 
       <div class="page-heading">
-        <h1>{{ pageTitle }}</h1>
-        <p>Welcome back to BizzFlow</p>
+        <span class="header-eyebrow">{{ pageMeta.eyebrow }}</span>
+        <h1>{{ pageMeta.title }}</h1>
       </div>
     </div>
 
     <div class="header-right">
-      <button
-        type="button"
-        class="header-action search-button"
-        aria-label="Search"
-        title="Search"
-      >
-        <span>⌕</span>
-      </button>
+      <div class="workspace-pill">
+        <span class="workspace-icon">
+          <Icon name="lucide:store" />
+        </span>
 
-      <button
-        type="button"
-        class="header-action notification-button"
-        aria-label="Notifications"
-        title="Notifications"
-      >
-        <span>♧</span>
-        <span class="notification-dot" />
-      </button>
+        <span class="workspace-copy">
+          <small>{{ subscriptionActive ? planName : 'No active plan' }}</small>
+          <strong>{{ businessName }}</strong>
+        </span>
+      </div>
 
-      <div class="header-divider" />
+      <NuxtLink
+        v-if="showNewSale"
+        to="/sales/new"
+        class="new-sale-button"
+        aria-label="Start a new sale"
+      >
+        <Icon name="lucide:plus" />
+        <span>New sale</span>
+      </NuxtLink>
 
       <LayoutAppUserMenu />
     </div>
@@ -85,63 +143,54 @@ const pageTitle = computed(() => {
   position: sticky;
   top: 0;
   z-index: 40;
-
   width: 100%;
-  height: 76px;
+  height: 84px;
   flex-shrink: 0;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  padding: 0 32px;
-  background: #ffffff;
-  border-bottom: 1px solid #e9edf2;
-
   gap: 20px;
+  padding: 0 30px;
+  border-bottom: 1px solid rgb(223 231 242 / 90%);
+  background: rgb(245 248 253 / 83%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .header-left,
 .header-right {
   display: flex;
   align-items: center;
-}
-
-.header-left {
-  gap: 20px;
   min-width: 0;
 }
 
-.header-right {
-  gap: 18px;
+.header-left {
+  gap: 15px;
 }
 
-.sidebar-toggle,
-.header-action {
-  border: 0;
-  background: transparent;
-  cursor: pointer;
+.header-right {
+  gap: 9px;
+  flex-shrink: 0;
 }
 
 .sidebar-toggle {
-  width: 38px;
-  height: 38px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 9px;
-  color: #526071;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #3f5068;
   font-size: 20px;
+  cursor: pointer;
 
   &:hover {
-    background: #f3f5f8;
+    border-color: #dce5f1;
+    background: #fff;
+    color: #2f5bff;
   }
-}
-
-.toggle-icon {
-  line-height: 1;
 }
 
 .mobile-toggle {
@@ -149,64 +198,130 @@ const pageTitle = computed(() => {
 }
 
 .page-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   min-width: 0;
 
   h1 {
     margin: 0;
-    color: #172033;
-    font-size: 20px;
-    font-weight: 700;
-  }
-
-  p {
-    margin: 4px 0 0;
-    color: #8993a3;
-    font-size: 12px;
+    overflow: hidden;
+    color: #0d1b2e;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
-.header-action {
-  position: relative;
+.header-eyebrow {
+  color: #7d8da3;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
 
-  width: 38px;
-  height: 38px;
-
+.workspace-pill {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 245px;
+  height: 46px;
+  padding: 4px 12px 4px 6px;
+  border: 1px solid #dce6f3;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 76%);
+}
 
-  border-radius: 9px;
-  color: #647084;
-  font-size: 23px;
+.workspace-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #edf2ff;
+  color: #2f5bff;
+  font-size: 16px;
+}
 
-  &:hover {
-    background: #f3f5f8;
+.workspace-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+
+  small,
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    color: #8998ad;
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  strong {
+    color: #21324a;
+    font-size: 10px;
+    font-weight: 750;
   }
 }
 
-.notification-dot {
-  position: absolute;
-  top: 8px;
-  right: 9px;
+.new-sale-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid #2f5bff;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #3b67ff 0%, #2f5bff 100%);
+  box-shadow: 0 14px 24px -16px rgb(47 91 255 / 80%);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+  transition: transform 0.16s ease, filter 0.16s ease;
 
-  width: 7px;
-  height: 7px;
-
-  border-radius: 50%;
-  background: #ef5350;
-  border: 1px solid #ffffff;
+  &:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
 }
 
-.header-divider {
-  width: 1px;
-  height: 34px;
-  background: #e9edf2;
+@media (max-width: 980px) {
+  .workspace-copy {
+    display: none;
+  }
+
+  .workspace-pill {
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+  }
 }
 
 @media (max-width: 768px) {
   .app-header {
-    height: 68px;
-    padding: 0 16px;
+    height: 70px;
+    padding: 0 14px;
+    gap: 8px;
+  }
+
+  .header-left {
+    gap: 8px;
   }
 
   .desktop-toggle {
@@ -214,30 +329,29 @@ const pageTitle = computed(() => {
   }
 
   .mobile-toggle {
-    display: flex;
+    display: grid;
   }
 
-  .header-left {
-    gap: 10px;
+  .page-heading h1 {
+    font-size: 16px;
   }
 
-  .page-heading {
-    h1 {
-      font-size: 17px;
-    }
+  .workspace-pill {
+    display: none;
+  }
 
-    p {
+  .new-sale-button {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+
+    span {
       display: none;
     }
   }
 
   .header-right {
-    gap: 8px;
-  }
-
-  .header-divider,
-  .search-button {
-    display: none;
+    gap: 6px;
   }
 }
 </style>

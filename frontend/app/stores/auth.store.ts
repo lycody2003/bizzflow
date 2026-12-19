@@ -2,7 +2,6 @@
 import type {
   AuthUser,
   LoginInput,
-  RegisterInput,
 } from '../types/auth'
 
 import useAuthService from '../services/auth.service'
@@ -37,39 +36,6 @@ export default function useAuthStore() {
 
       if (!response.data) {
         throw new Error(response.message || 'Login failed')
-      }
-
-      const current = await authService.getCurrentUser()
-
-      if (!current.data) {
-        throw new Error(
-          current.message || 'Unable to load your account access.',
-        )
-      }
-
-      user.value = current.data
-      isInitialized.value = true
-
-      return current.data
-    } catch (error) {
-      authService.accessToken.value = null
-      user.value = null
-      throw error
-    } finally {
-      isLoading.value = false
-    }
-  }
-
-  const register = async (
-    input: RegisterInput,
-  ): Promise<AuthUser> => {
-    isLoading.value = true
-
-    try {
-      const response = await authService.register(input)
-
-      if (!response.data) {
-        throw new Error(response.message || 'Registration failed')
       }
 
       const current = await authService.getCurrentUser()
@@ -165,7 +131,6 @@ export default function useAuthStore() {
     isLoading,
     isInitialized,
     login,
-    register,
     fetchCurrentUser,
     initialize,
     logout,

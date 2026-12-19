@@ -551,8 +551,8 @@ onUnmounted(() => {
 }
 
 .primary-button {
-  border-color: #2563eb;
-  background: #2563eb;
+  border-color: #2f5bff;
+  background: #2f5bff;
   color: #fff;
 }
 
@@ -629,8 +629,8 @@ onUnmounted(() => {
     font-size: 12px;
 
     &:focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 2px rgb(37 99 235 / 10%);
+      border-color: #2f5bff;
+      box-shadow: 0 0 0 2px rgb(47 91 255 / 10%);
     }
 
     &:disabled {
@@ -681,8 +681,8 @@ onUnmounted(() => {
   color: #6b7280;
 
   &:focus-within {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 2px rgb(37 99 235 / 10%);
+    border-color: #2f5bff;
+    box-shadow: 0 0 0 2px rgb(47 91 255 / 10%);
   }
 
   input {
@@ -789,9 +789,9 @@ onUnmounted(() => {
   transition: background 0.2s ease, border-color 0.2s ease;
 
   &:hover {
-    border-color: #2563eb;
+    border-color: #2f5bff;
     background: #f8fafc;
-    color: #2563eb;
+    color: #2f5bff;
   }
 }
 

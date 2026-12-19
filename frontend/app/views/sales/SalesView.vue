@@ -305,12 +305,12 @@ onMounted(async () => {
 }
 
 .primary-button {
-  border: 1px solid #2563eb;
-  background: #2563eb;
+  border: 1px solid #2f5bff;
+  background: #2f5bff;
   color: #fff;
 
   &:hover {
-    background: #1d4ed8;
+    background: #1c43d6;
   }
 }
 
@@ -392,8 +392,8 @@ onMounted(async () => {
     }
 
     &.active {
-      border-color: #2563eb;
-      background: #2563eb;
+      border-color: #2f5bff;
+      background: #2f5bff;
       color: #fff;
     }
   }
@@ -414,8 +414,8 @@ onMounted(async () => {
   color: #737373;
 
   &:focus-within {
-    border-color: #93c5fd;
-    box-shadow: 0 0 0 3px rgb(37 99 235 / 8%);
+    border-color: #9fbcff;
+    box-shadow: 0 0 0 3px rgb(47 91 255 / 8%);
   }
 
   input {
@@ -501,9 +501,9 @@ onMounted(async () => {
 }
 
 .view-action:hover {
-  border-color: #bfdbfe;
+  border-color: #cbd9ff;
   background: #eff6ff;
-  color: #2563eb;
+  color: #2f5bff;
 }
 
 @media (max-width: 768px) {

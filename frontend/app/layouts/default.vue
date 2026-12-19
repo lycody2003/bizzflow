@@ -37,22 +37,27 @@ const {
 <style lang="scss" scoped>
 .app-layout {
   min-height: 100vh;
-  background: #f5f7fb;
+  color: #0d1b2e;
+  background:
+    radial-gradient(1100px 480px at 100% -10%, rgb(47 91 255 / 8%), transparent 62%),
+    radial-gradient(700px 380px at 0% 100%, rgb(199 243 107 / 7%), transparent 55%),
+    #f3f6fb;
+  font-family: var(--font-display);
 }
 
 .app-main {
   min-height: 100vh;
-  margin-left: 260px;
+  margin-left: 276px;
   transition: margin-left 0.25s ease;
 }
 
 .app-main.sidebar-collapsed {
-  margin-left: 76px;
+  margin-left: 84px;
 }
 
 .app-content {
-  min-height: calc(100vh - 76px);
-  padding: 28px 32px;
+  min-height: calc(100vh - 84px);
+  padding: 30px 30px 48px;
 }
 
 .mobile-overlay {
@@ -66,8 +71,8 @@ const {
   }
 
   .app-content {
-    min-height: calc(100vh - 68px);
-    padding: 20px 16px;
+    min-height: calc(100vh - 70px);
+    padding: 20px 15px 34px;
   }
 
   .mobile-overlay {
@@ -79,7 +84,8 @@ const {
     height: 100%;
     padding: 0;
     border: 0;
-    background: rgb(15 23 42 / 45%);
+    background: rgb(7 17 36 / 58%);
+    backdrop-filter: blur(4px);
     cursor: pointer;
   }
 }

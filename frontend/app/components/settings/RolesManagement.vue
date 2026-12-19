@@ -771,8 +771,8 @@ onBeforeUnmount(() => {
 .filters select:focus,
 .form-field input:focus,
 .form-field textarea:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgb(59 130 246 / 12%);
+  border-color: #5b7fff;
+  box-shadow: 0 0 0 3px rgb(91 127 255 / 12%);
 }
 
 .button {
@@ -797,12 +797,12 @@ onBeforeUnmount(() => {
 }
 
 .button-primary {
-  background: #2563eb;
+  background: #2f5bff;
   color: #fff;
 }
 
 .button-primary:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: #1c43d6;
 }
 
 .button-secondary {
@@ -1091,7 +1091,7 @@ onBeforeUnmount(() => {
   padding: 6px;
   border: 0;
   background: transparent;
-  color: #2563eb;
+  color: #2f5bff;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -1133,7 +1133,7 @@ onBeforeUnmount(() => {
   width: 15px;
   height: 15px;
   margin-top: 2px;
-  accent-color: #2563eb;
+  accent-color: #2f5bff;
 }
 
 .permission-item {

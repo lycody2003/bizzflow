@@ -882,7 +882,7 @@ onMounted(async () => {
 
 .back-link {
   display: inline-block;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 13px;
   font-weight: 650;
   text-decoration: none;
@@ -895,7 +895,7 @@ onMounted(async () => {
 .eyebrow {
   display: block;
   margin-top: 14px;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -935,7 +935,7 @@ onMounted(async () => {
   height: 34px;
   border-radius: 9px;
   background: #eef4ff;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 18px;
 }
 
@@ -1046,9 +1046,9 @@ onMounted(async () => {
     outline: none;
 
     &:focus {
-      border-color: #8da5db;
+      border-color: #a4b9f4;
       background: #fff;
-      box-shadow: 0 0 0 3px rgb(49 86 163 / 10%);
+      box-shadow: 0 0 0 3px rgb(47 91 255 / 10%);
     }
   }
 
@@ -1084,13 +1084,13 @@ onMounted(async () => {
   cursor: pointer;
 
   &:hover {
-    color: #3156a3;
+    color: #2f5bff;
   }
 
   &.active {
-    border-color: #c9d5ef;
+    border-color: #cbd9ff;
     background: #eef4ff;
-    color: #3156a3;
+    color: #2f5bff;
   }
 }
 
@@ -1123,7 +1123,7 @@ onMounted(async () => {
   width: 26px;
   height: 26px;
   border: 3px solid #e0e5ed;
-  border-top-color: #3156a3;
+  border-top-color: #2f5bff;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -1136,7 +1136,7 @@ onMounted(async () => {
   height: 42px;
   border-radius: 50%;
   background: #f1f4fa;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 21px;
 }
 
@@ -1156,7 +1156,7 @@ onMounted(async () => {
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 
   &:hover {
-    border-color: #c9d5ef;
+    border-color: #cbd9ff;
     box-shadow: 0 5px 18px rgb(16 24 40 / 7%);
   }
 }
@@ -1228,7 +1228,7 @@ onMounted(async () => {
   font-size: 11px;
 
   strong {
-    color: #3156a3;
+    color: #2f5bff;
     font-size: 13px;
   }
 }
@@ -1263,10 +1263,10 @@ onMounted(async () => {
   min-height: 34px;
   margin-top: auto;
   padding: 7px 9px;
-  border: 1px solid #c9d5ef;
+  border: 1px solid #cbd9ff;
   border-radius: 8px;
   background: #eef4ff;
-  color: #3156a3;
+  color: #2f5bff;
   font: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -1309,13 +1309,13 @@ onMounted(async () => {
   cursor: pointer;
 
   &.selected {
-    border-color: #5145e5;
+    border-color: #6a5cff;
     background: #f8f7ff;
   }
 
   strong {
     font-size: 11px;
-    color: #3156a3;
+    color: #2f5bff;
   }
 
   small {
@@ -1394,9 +1394,9 @@ onMounted(async () => {
     outline: none;
 
     &:focus {
-      border-color: #8da5db;
+      border-color: #a4b9f4;
       background: #fff;
-      box-shadow: 0 0 0 3px rgb(49 86 163 / 10%);
+      box-shadow: 0 0 0 3px rgb(47 91 255 / 10%);
     }
   }
 
@@ -1692,7 +1692,7 @@ onMounted(async () => {
     }
 
     dd {
-      color: #3156a3;
+      color: #2f5bff;
       font-size: 17px;
       font-weight: 750;
     }
@@ -1710,7 +1710,7 @@ onMounted(async () => {
   padding: 11px;
   border: 0;
   border-radius: 9px;
-  background: #3156a3;
+  background: #2f5bff;
   color: #fff;
   font: inherit;
   font-size: 12px;
@@ -1718,7 +1718,7 @@ onMounted(async () => {
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: #274886;
+    background: #1c43d6;
   }
 
   &:disabled {

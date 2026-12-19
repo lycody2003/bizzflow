@@ -25,6 +25,18 @@ const userEmail = computed(() => {
   return authStore.user.value?.email || ''
 })
 
+const businessName = computed(() => {
+  return authStore.user.value?.business?.name || 'Your workspace'
+})
+
+const planName = computed(() => {
+  return authStore.user.value?.subscription?.planName || 'No active plan'
+})
+
+const planStatus = computed(() => {
+  return authStore.user.value?.subscription?.status || 'none'
+})
+
 const closeMenu = (): void => {
   isOpen.value = false
 }
@@ -75,50 +87,97 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="menuRef" class="user-menu">
-    <button type="button" class="profile-button" :aria-expanded="isOpen" aria-haspopup="true"
-      aria-label="Open user menu" @click="toggleMenu">
-      <div class="profile-avatar">
-        <img v-if="userAvatar" :src="userAvatar" :alt="`${userName} avatar`" class="profile-avatar-image">
+    <button
+      type="button"
+      class="profile-button"
+      :aria-expanded="isOpen"
+      aria-haspopup="true"
+      aria-label="Open user menu"
+      @click="toggleMenu"
+    >
+      <span class="profile-avatar">
+        <img
+          v-if="userAvatar"
+          :src="userAvatar"
+          :alt="`${userName} avatar`"
+          class="profile-avatar-image"
+        >
+        <span v-else>{{ userInitial }}</span>
+      </span>
 
-        <span v-else>
-          {{ userInitial }}
-        </span>
-      </div>
+      <span class="profile-info">
+        <span class="profile-name">{{ userName }}</span>
+        <span class="profile-role">{{ profileRole }}</span>
+      </span>
 
-      <div class="profile-info">
-        <span class="profile-name">
-          {{ userName }}
-        </span>
-
-        <span class="profile-role">
-          {{ profileRole }}
-        </span>
-      </div>
+      <Icon name="lucide:chevron-down" class="profile-chevron" />
     </button>
 
     <Transition name="dropdown">
       <div v-if="isOpen" class="dropdown-menu">
-        <div class="profile-avatar">
-          <img v-if="userAvatar" :src="userAvatar" :alt="`${userName} avatar`" class="profile-avatar-image">
+        <div class="dropdown-user">
+          <span class="profile-avatar">
+            <img
+              v-if="userAvatar"
+              :src="userAvatar"
+              :alt="`${userName} avatar`"
+              class="profile-avatar-image"
+            >
+            <span v-else>{{ userInitial }}</span>
+          </span>
 
-          <span v-else>
-            {{ userInitial }}
+          <div class="dropdown-user-info">
+            <strong>{{ userName }}</strong>
+            <span>{{ userEmail }}</span>
+          </div>
+        </div>
+
+        <div class="dropdown-workspace">
+          <span class="dropdown-workspace-icon">
+            <Icon name="lucide:store" />
+          </span>
+
+          <div class="dropdown-workspace-copy">
+            <small>Workspace</small>
+            <strong>{{ businessName }}</strong>
+          </div>
+
+          <span class="dropdown-plan" :class="`plan-${planStatus}`">
+            {{ planName }}
           </span>
         </div>
 
-        <div v-if="isOwner && hasActiveSubscription" class="dropdown-divider" />
+        <div class="dropdown-divider" />
 
-        <NuxtLink v-if="isOwner && hasActiveSubscription" to="/settings/users" class="dropdown-item" @click="closeMenu">
-          <span class="dropdown-icon">⚙</span>
-          Account Settings
+        <NuxtLink
+          v-if="isOwner && hasActiveSubscription"
+          to="/settings/users"
+          class="dropdown-item"
+          @click="closeMenu"
+        >
+          <Icon name="lucide:sliders-horizontal" />
+          Workspace settings
+        </NuxtLink>
+
+        <NuxtLink
+          v-if="isOwner"
+          to="/subscription"
+          class="dropdown-item"
+          @click="closeMenu"
+        >
+          <Icon name="lucide:badge-dollar-sign" />
+          Subscription &amp; billing
         </NuxtLink>
 
         <div class="dropdown-divider" />
 
-        <button type="button" class="dropdown-item logout-item" :disabled="authStore.isLoading.value"
-          @click="handleLogout">
-          <span class="dropdown-icon">↪</span>
-
+        <button
+          type="button"
+          class="dropdown-item logout-item"
+          :disabled="authStore.isLoading.value"
+          @click="handleLogout"
+        >
+          <Icon name="lucide:log-out" />
           {{ authStore.isLoading.value ? 'Signing out...' : 'Sign out' }}
         </button>
       </div>
@@ -134,126 +193,221 @@ onBeforeUnmount(() => {
 .profile-button {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
+  gap: 8px;
+  height: 46px;
+  padding: 4px 9px 4px 5px;
+  border: 1px solid #dce6f3;
+  border-radius: 15px;
+  background: rgb(255 255 255 / 82%);
   cursor: pointer;
   text-align: left;
+  transition: border-color 0.16s ease, background 0.16s ease;
 
   &:hover {
-    background: #f5f7fb;
+    border-color: #b9caf5;
+    background: #fff;
   }
 }
 
 .profile-avatar {
-  width: 38px;
-  height: 38px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
   border-radius: 50%;
-  background: #e8efff;
-  color: #4169d8;
-  font-size: 14px;
-  font-weight: 700;
+  background: linear-gradient(135deg, #4169ff, #1c43d6);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.profile-avatar-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .profile-info {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
 
   .profile-name {
-    max-width: 150px;
+    max-width: 132px;
     overflow: hidden;
-    color: #273247;
-    font-size: 13px;
-    font-weight: 600;
+    color: #21324a;
+    font-size: 11.5px;
+    font-weight: 750;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .profile-role {
-    color: #929baa;
-    font-size: 11px;
+    color: #7f8fa5;
+    font-size: 9px;
+    font-weight: 650;
   }
 }
 
 .profile-chevron {
-  color: #8993a3;
-  font-size: 16px;
+  color: #8697ae;
+  font-size: 14px;
 }
 
 .dropdown-menu {
   position: absolute;
-  top: calc(100% + 12px);
+  top: calc(100% + 10px);
   right: 0;
   z-index: 100;
-  width: 260px;
-  padding: 8px;
-  border: 1px solid #e9edf2;
-  border-radius: 12px;
+  width: 292px;
+  padding: 9px;
+  border: 1px solid #dce6f3;
+  border-radius: 18px;
   background: #fff;
-  box-shadow: 0 12px 35px rgb(15 23 42 / 12%);
+  box-shadow: 0 28px 60px -22px rgb(15 32 60 / 36%);
 }
 
 .dropdown-user {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px;
+  padding: 8px 7px 9px;
 }
 
 .dropdown-user-info {
-  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
+  min-width: 0;
 
-  strong {
+  strong,
+  span {
     overflow: hidden;
-    color: #273247;
-    font-size: 13px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
+  strong {
+    color: #17283e;
+    font-size: 12.5px;
+    font-weight: 750;
+  }
+
   span {
+    color: #8392a7;
+    font-size: 10px;
+  }
+}
+
+.dropdown-workspace {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid #e2eaf5;
+  border-radius: 12px;
+  background: #f7f9fd;
+}
+
+.dropdown-workspace-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
+  background: #eaf0ff;
+  color: #2f5bff;
+  font-size: 14px;
+}
+
+.dropdown-workspace-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+
+  small {
+    color: #8d9caf;
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  strong {
     overflow: hidden;
-    color: #929baa;
-    font-size: 11px;
+    color: #2c3e55;
+    font-size: 10px;
+    font-weight: 700;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+
+.dropdown-plan {
+  max-width: 83px;
+  margin-left: auto;
+  overflow: hidden;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: #6d7d92;
+  font-size: 8px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &.plan-active {
+    background: #eaf9d8;
+    color: #3e6b16;
   }
 }
 
 .dropdown-divider {
   height: 1px;
-  margin: 6px 0;
-  background: #edf0f4;
+  margin: 7px 4px;
+  background: #edf1f6;
 }
 
 .dropdown-item {
-  width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 11px 10px;
+  gap: 9px;
+  width: 100%;
+  min-height: 39px;
+  padding: 0 9px;
   border: 0;
-  border-radius: 7px;
-  color: #475467;
+  border-radius: 10px;
   background: transparent;
-  font-size: 13px;
+  color: #3e506a;
+  font-size: 11.5px;
+  font-weight: 650;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.16s ease, color 0.16s ease;
+
+  > .iconify {
+    flex: none;
+    color: #6d7e96;
+    font-size: 16px;
+  }
 
   &:hover {
-    background: #f5f7fb;
+    background: #f2f6fd;
+    color: #2f5bff;
+
+    > .iconify {
+      color: #2f5bff;
+    }
   }
 
   &:disabled {
@@ -262,14 +416,21 @@ onBeforeUnmount(() => {
   }
 }
 
-.dropdown-icon {
-  width: 18px;
-  text-align: center;
-  font-size: 16px;
-}
-
 .logout-item {
-  color: #dc3545;
+  color: #b42318;
+
+  > .iconify {
+    color: #b42318;
+  }
+
+  &:hover {
+    background: #fef3f2;
+    color: #b42318;
+
+    > .iconify {
+      color: #b42318;
+    }
+  }
 }
 
 .dropdown-enter-active,
@@ -283,36 +444,26 @@ onBeforeUnmount(() => {
   transform: translateY(-5px);
 }
 
-.profile-avatar {
-  width: 38px;
-  height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  overflow: hidden;
-  border: 2px solid #ffffff;
-  border-radius: 50%;
-  background: #e8efff;
-  color: #4169d8;
-  font-size: 14px;
-  font-weight: 700;
-  box-shadow: 0 0 0 1px #d9e1ef;
-}
-
-.profile-avatar-image {
-  width: 100%;
-  height: 100%;
-  display: block;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
 @media (max-width: 768px) {
+  .profile-button {
+    height: 40px;
+    padding: 3px;
+    border-color: transparent;
+    background: transparent;
+  }
 
   .profile-info,
   .profile-chevron {
     display: none;
+  }
+
+  .profile-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .dropdown-menu {
+    width: min(292px, calc(100vw - 24px));
   }
 }
 </style>

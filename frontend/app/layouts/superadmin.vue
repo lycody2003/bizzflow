@@ -20,6 +20,7 @@ const navigation = [
   { label: 'Overview', to: '/superadmin', icon: 'lucide:gauge' },
   { label: 'Subscription Plans', to: '/superadmin/plans', icon: 'lucide:credit-card' },
   { label: 'Businesses', to: '/superadmin/businesses', icon: 'lucide:building-complex' },
+  { label: 'Registration Requests', to: '/superadmin/registration-requests', icon: 'lucide:user-check' },
   { label: 'Payment Integration', to: '/superadmin/payment-integration', icon: 'lucide:landmark' },
 ]
 

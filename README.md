@@ -93,6 +93,9 @@ The project is split into two applications:
 - 31 granular permission keys across 10 modules
 - Staff seat limits enforced by the active subscription plan
 - Owner-only settings for business profile, payment integration, staff, roles, units, and currency
+- Staff self-registration through a business invite link with email OTP verification
+- Owner or Super Admin approval queue for staff join requests
+- Super Admin review of new business registrations
 
 ### Subscriptions & billing
 
@@ -116,18 +119,22 @@ Separate authentication and console at `/superadmin/login` for platform administ
 - Manual subscription assignment and updates
 - Platform-level PayWay configuration for subscription payments
 - Module catalogue
+- Registration Requests queue for reviewing new business sign-ups and staff join requests
 
 Super Admin access is intentionally limited to business metadata and billing administration. It does not expose a business's sales, products, customers, inventory, or other operational data.
 
 ### Accounts & security
 
-- Business registration and login
+- Email-OTP two-step verification during business registration
+- Pending registration approval by a business owner or Super Admin before first login
+- Automatic approval / rejection emails to applicants
+- Business login
 - JWT access tokens and rotating refresh-token cookies
 - Separate authentication for business users and Super Admins
 - CSRF protection for state-changing requests
 - Request validation with Zod
 - Helmet security headers
-- Rate limits for login, registration, refresh, and CSRF token endpoints
+- Rate limits for login, OTP requests/verification, refresh, and CSRF token endpoints
 - Tenant scoping by `businessId`
 
 ---
@@ -144,6 +151,7 @@ Super Admin access is intentionally limited to business metadata and billing adm
 | Validation | Zod |
 | Auth | JWT, refresh cookies, bcrypt, CSRF tokens |
 | File storage | Cloudinary |
+| Email | Nodemailer over SMTP (registration OTP + approval notices) |
 | Payments | ABA PayWay KHQR (sandbox and production) |
 | Testing | Vitest, Supertest, Vue Test Utils, happy-dom |
 | Local database | Docker Compose (MongoDB replica set `rs0`) |
@@ -317,7 +325,9 @@ Before inviting business owners to use the app:
 1. Sign in at `/superadmin/login` with the seeded Super Admin account.
 2. Create at least one active **Subscription Plan** at `/superadmin/plans`.
 3. Open `/superadmin/payment-integration`, enter your platform PayWay merchant ID and API key, then verify and activate the configuration.
-4. A business owner can now register at `/auth/register` or sign in.
+4. A business owner can now register at `/auth/register`. They must verify a 6-digit email OTP, then a Super Admin approves the application in **Super Admin → Registration Requests**.
+
+When a business has active staff roles, the owner can open **Settings → Access Requests** and copy a staff invite link. A staff applicant verifies their email with an OTP and chooses a requested role. The business owner or a Super Admin approves the request; BizzFlow creates the account and emails the applicant. New business owners should be approved by a Super Admin.
 
 A business without an active subscription is gated: the owner can only access `/subscription` until a plan is active, and staff see a subscription-required access-denied page. The owner can pay through KHQR, or a Super Admin can assign a plan from the Businesses page.
 
@@ -344,18 +354,20 @@ A business without an active subscription is gated: the owner can only access `/
 | `JWT_ACCESS_EXPIRES_IN` | No | `15m` |
 | `JWT_REFRESH_EXPIRES_IN_DAYS` | No | `7` |
 | `JWT_REFRESH_EXPIRES_IN_MINUTES` | No | `2` |
-| `BCRYPT_SALT_ROUNDS` | No | `12` |
 | `CSRF_SECRET` | Yes | At least 32 characters |
 | `CLOUDINARY_CLOUD_NAME` | Yes | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | Yes | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Yes | Cloudinary API secret |
+| `SMTP_HOST` | Yes | SMTP mail server host |
+| `SMTP_PORT` | Yes | SMTP mail server port (`587` for Gmail STARTTLS) |
+| `SMTP_USER` | Yes | Sender mailbox / SMTP username |
+| `SMTP_PASS` | Yes | SMTP password or app password |
 | `PAYWAY_ENABLED` | No | `false`; set `true` to enable PayWay |
 | `PAYWAY_ENVIRONMENT` | No | `sandbox` or `production` |
 | `PAYWAY_SANDBOX_BASE_URL` | No | Defaults to ABA PayWay sandbox |
 | `PAYWAY_PRODUCTION_BASE_URL` | Production | Required when using production PayWay |
 | `PAYMENT_CREDENTIAL_ENCRYPTION_KEY` | For PayWay | **64-character hex** string (32 bytes) |
 | PayWay endpoint paths | No | See `backend/.env.example` |
-| `MERCHANTID`, `RSAPUBLICKEY`, `RSAPRIVATEKEY` | Legacy/optional | See `backend/.env.example` |
 
 Example required values:
 
@@ -371,6 +383,10 @@ CSRF_SECRET=<at-least-32-random-characters>
 CLOUDINARY_CLOUD_NAME=your-cloud
 CLOUDINARY_API_KEY=your-key
 CLOUDINARY_API_SECRET=your-secret
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-16-character-app-password
 PAYWAY_ENABLED=true
 PAYWAY_ENVIRONMENT=sandbox
 PAYMENT_CREDENTIAL_ENCRYPTION_KEY=<64-hex-character-key>
@@ -612,11 +628,31 @@ Errors use the same shape:
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
-| `POST` | `/auth/register` | Public | Register a business owner account |
+| `GET` | `/auth/registration/business/:businessId` | Public | Resolve business invite details and active role options |
+| `POST` | `/auth/register/request-otp` | Public + CSRF | Validate registration details and email or resend a 6-digit OTP |
+| `POST` | `/auth/register/verify-otp` | Public + CSRF | Verify the OTP and move the registration to `pending_approval` |
 | `POST` | `/auth/login` | Public | Log in and receive an access token + refresh cookie |
 | `POST` | `/auth/refresh` | Refresh cookie | Rotate the access token |
 | `POST` | `/auth/logout` | Public + CSRF | Clear the refresh session |
 | `GET` | `/auth/me` | Business auth | Current user, role, business, permissions, subscription |
+
+### Registration approvals
+
+Registration is a three-step flow: enter details → verify email OTP → wait for approval.
+
+- New-business registrations are approved or rejected by a **Super Admin**.
+- Staff join registrations require a valid business invite link and an active staff role. They can be approved or rejected by the **business owner** or a Super Admin.
+- Approving a new business creates the `Business`, owner `User`, and customer-code counter.
+- Approving a staff request creates the staff `User` with the selected active role and enforces the subscription staff limit.
+- Approval sends an email and activates the account; rejection sends a notification email.
+- OTP codes are 6 digits, expire after 10 minutes, and allow up to 5 attempts.
+- Pending or rejected registrations cannot sign in.
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` | `/registration-requests` | Owner | List staff requests for the owner's business |
+| `POST` | `/registration-requests/:registrationId/approve` | Owner | Approve a staff request with an active `roleId` |
+| `POST` | `/registration-requests/:registrationId/reject` | Owner | Reject a staff request with an optional reason |
 
 ### Subscription billing (owner only)
 
@@ -637,6 +673,9 @@ Errors use the same shape:
 | `GET` | `/superadmin/auth/me` | Current Super Admin |
 | `GET` | `/superadmin/overview` | Platform metrics |
 | `GET` | `/superadmin/module-catalog` | Available subscription modules |
+| `GET` | `/superadmin/registration-requests` | List pending/history registration requests |
+| `POST` | `/superadmin/registration-requests/:registrationId/approve` | Approve a new business or staff request |
+| `POST` | `/superadmin/registration-requests/:registrationId/reject` | Reject a registration request |
 | `GET` / `POST` | `/superadmin/plans` | List / create plans |
 | `PATCH` | `/superadmin/plans/:id` | Update or toggle a plan |
 | `GET` | `/superadmin/businesses` | List business metadata |
@@ -665,6 +704,7 @@ Route groups mounted under `/api/v1`:
 | Roles | `/roles` | Business role list/create/update/delete |
 | Permissions | `/permissions` | Permission catalogue |
 | Staff | `/staff` | Staff list, invite/create, update, activate/deactivate |
+| Registration requests | `/registration-requests` | Owner approval queue for staff join requests |
 | Units | `/units` | Units of measure |
 | Currency | `/currency` | Currency settings, current rate, rate history |
 | Business | `/businesses/me` | Profile, logo, business PayWay integration |
@@ -678,7 +718,8 @@ The detailed request and response schemas live in `backend/src/validations/` and
 | Endpoint category | Limit |
 |---|---|
 | Business login | 5 attempts / 15 minutes |
-| Business registration | 5 attempts / hour |
+| Business registration OTP requests | 5 requests / 15 minutes |
+| Business registration OTP verification | 10 attempts / 15 minutes |
 | Business token refresh | 10 requests / 15 minutes |
 | Super Admin login | 5 attempts / 15 minutes |
 | Super Admin refresh | 20 requests / 15 minutes |
@@ -690,7 +731,7 @@ The detailed request and response schemas live in `backend/src/validations/` and
 
 | Domain | Models |
 |---|---|
-| Tenancy & access | `Business`, `User`, `BusinessRole`, `RefreshToken`, `SuperAdmin`, `SuperAdminRefreshToken` |
+| Tenancy & access | `Business`, `User`, `BusinessRole`, `RegistrationRequest`, `RefreshToken`, `SuperAdmin`, `SuperAdminRefreshToken` |
 | Catalogue & stock | `Category`, `Unit`, `Product`, `ProductVariant`, `SkuRegistry`, `InventoryBalance`, `StockMovement` |
 | Sales & payments | `Sale`, `PaymentTransaction`, `InvoiceCounter` |
 | Purchases | `Purchase`, `PurchaseCounter` |
@@ -710,6 +751,7 @@ All operational records are scoped by `businessId`. Passwords are hashed, payway
 | Route | Purpose |
 |---|---|
 | `/` | Dashboard |
+| `/auth/register` | 3-step registration: details → email OTP → pending approval |
 | `/products`, `/products/:id` | Products and product details |
 | `/categories` | Product categories |
 | `/inventory` | Stock overview and adjustments |
@@ -718,8 +760,10 @@ All operational records are scoped by `businessId`. Passwords are hashed, payway
 | `/customers` | Customers |
 | `/reports` | Reports |
 | `/settings/*` | Owner-only settings (business, payment integration, staff, roles, permissions, units, currency, users) |
+| `/settings/access-requests` | Owner staff invite link + staff registration approval queue |
 | `/subscription` | Owner-only subscription portal |
 | `/superadmin/*` | Super Admin console (own layout and authentication) |
+| `/superadmin/registration-requests` | Super Admin approval queue for new businesses and staff requests |
 | `/access-denied` | Shown to staff whose role or business subscription has no usable access |
 
 ### Frontend structure
@@ -792,7 +836,7 @@ The test suites use a separate MongoDB database selected by `MONGODB_TEST_DATABA
 
 Current coverage:
 
-- Backend: 39 test files / 290 tests
+- Backend: 40 test files / 295 tests
 - Frontend: 11 test files / 69 tests
 
 Integration tests cover authentication, tenant isolation, sales, purchases, inventory, reports, staff permissions, subscriptions, Super Admin access, and subscription access gates. PayWay provider calls are mocked in tests; no real charges are made.
@@ -844,7 +888,9 @@ npm run preview
 - Super Admin endpoints expose only business metadata; they do not expose POS operational data.
 - Per-business authorization is enforced in services and API queries using the authenticated `businessId`.
 - Subscription access is checked on the server for every authenticated business request, not just hidden in the UI.
-- Login, registration, refresh, and CSRF endpoints are rate-limited.
+- OTPs are hashed at rest, expire after 10 minutes, and are limited to 5 verification attempts.
+- New accounts exist only after approval; pending and rejected registrations cannot log in.
+- Login, registration OTP, refresh, and CSRF endpoints are rate-limited.
 
 ---
 

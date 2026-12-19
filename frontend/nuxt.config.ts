@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 
 export default defineNuxtConfig({
   modules: ["@nuxt/icon/module"],
+  css: ["~/assets/scss/pos-theme.scss"],
   compatibilityDate: "2025-07-15",
 
   devtools: {

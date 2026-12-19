@@ -179,7 +179,7 @@ function confirmAction() {
 
   &.primary {
     background: #eff6ff;
-    color: #2563eb;
+    color: #2f5bff;
   }
 }
 
@@ -238,8 +238,8 @@ function confirmAction() {
   }
 
   &.primary {
-    border-color: #2563eb;
-    background: #2563eb;
+    border-color: #2f5bff;
+    background: #2f5bff;
   }
 }
 

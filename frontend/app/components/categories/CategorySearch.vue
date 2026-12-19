@@ -135,8 +135,8 @@ function updateSort(event: Event) {
   color: #737373;
 
   &:focus-within {
-    border-color: #93c5fd;
-    box-shadow: 0 0 0 3px rgb(37 99 235 / 8%);
+    border-color: #9fbcff;
+    box-shadow: 0 0 0 3px rgb(47 91 255 / 8%);
   }
 
   input {
@@ -190,7 +190,7 @@ function updateSort(event: Event) {
     outline: none;
 
     &:focus {
-      border-color: #93c5fd;
+      border-color: #9fbcff;
     }
   }
 }

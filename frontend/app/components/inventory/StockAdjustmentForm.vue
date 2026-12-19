@@ -341,8 +341,8 @@ onMounted(() => {
     outline: none;
 
     &:focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px #2563eb18;
+      border-color: #2f5bff;
+      box-shadow: 0 0 0 3px #2f5bff18;
     }
 
     &:disabled {
@@ -377,9 +377,9 @@ onMounted(() => {
     cursor: pointer;
 
     &.active {
-      border-color: #2563eb;
+      border-color: #2f5bff;
       background: #eff6ff;
-      color: #2563eb;
+      color: #2f5bff;
     }
 
     &:disabled {
@@ -422,7 +422,7 @@ onMounted(() => {
   padding: 10px 16px;
   border: 0;
   border-radius: 7px;
-  background: #2563eb;
+  background: #2f5bff;
   color: #fff;
   font-size: 12px;
   font-weight: 600;

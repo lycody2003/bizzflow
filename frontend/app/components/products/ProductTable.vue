@@ -266,7 +266,7 @@ function getStockClass(product: Product): string {
   width: 15px;
   height: 15px;
   cursor: pointer;
-  accent-color: #2563eb;
+  accent-color: #2f5bff;
 }
 
 .product-column {
@@ -497,13 +497,13 @@ function getStockClass(product: Product): string {
 }
 
 .view-action:hover {
-  border-color: #93c5fd;
-  color: #2563eb;
+  border-color: #9fbcff;
+  color: #2f5bff;
 }
 
 .edit-action:hover {
-  border-color: #93c5fd;
-  color: #2563eb;
+  border-color: #9fbcff;
+  color: #2f5bff;
 }
 
 .archive-action:hover {

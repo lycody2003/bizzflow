@@ -920,16 +920,16 @@ const { can } = usePermissions()
   gap: 8px;
   min-height: 40px;
   padding: 9px 16px;
-  border: 1px solid #2563eb;
+  border: 1px solid #2f5bff;
   border-radius: 6px;
-  background: #2563eb;
+  background: #2f5bff;
   color: #fff;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: #1d4ed8;
+    background: #1c43d6;
   }
 
   &:disabled {
@@ -986,7 +986,7 @@ const { can } = usePermissions()
 .clear-selection-button {
   border: none;
   background: transparent;
-  color: #2563eb;
+  color: #2f5bff;
   cursor: pointer;
 }
 

@@ -4,8 +4,13 @@ import type {
   AuthResponse,
   AuthUser,
   LoginInput,
-  RegisterInput,
 } from '../types/auth'
+import type {
+  RegistrationBusinessInfo,
+  RegistrationOtpInput,
+  RegistrationOtpResponse,
+  RegistrationRequestItem,
+} from '../types/registration'
 
 export default function useAuthService() {
   const {
@@ -14,22 +19,6 @@ export default function useAuthService() {
     clearCsrfToken,
     refreshAccessToken,
   } = useApi()
-
-  const register = async (
-    input: RegisterInput,
-  ): Promise<ApiResponse<AuthResponse>> => {
-    const response = await request<AuthResponse>('/auth/register', {
-      method: 'POST',
-      body: input,
-      requiresCsrf: true,
-    })
-
-    if (response.data?.accessToken) {
-      accessToken.value = response.data.accessToken
-    }
-
-    return response
-  }
 
   const login = async (
     input: LoginInput,
@@ -71,9 +60,41 @@ export default function useAuthService() {
     })
   }
 
+  const requestRegistrationOtp = async (
+    input: RegistrationOtpInput,
+  ): Promise<ApiResponse<RegistrationOtpResponse>> => {
+    return request<RegistrationOtpResponse>('/auth/register/request-otp', {
+      method: 'POST',
+      body: input,
+      requiresCsrf: true,
+    })
+  }
+
+  const verifyRegistrationOtp = async (input: {
+    email: string
+    otp: string
+  }): Promise<ApiResponse<RegistrationRequestItem>> => {
+    return request<RegistrationRequestItem>('/auth/register/verify-otp', {
+      method: 'POST',
+      body: input,
+      requiresCsrf: true,
+    })
+  }
+
+  const getRegistrationBusinessInfo = async (
+    businessId: string,
+  ): Promise<ApiResponse<RegistrationBusinessInfo>> => {
+    return request<RegistrationBusinessInfo>(
+      `/auth/registration/business/${businessId}`,
+      { method: 'GET' },
+    )
+  }
+
   return {
     accessToken,
-    register,
+    requestRegistrationOtp,
+    verifyRegistrationOtp,
+    getRegistrationBusinessInfo,
     login,
     refresh,
     logout,

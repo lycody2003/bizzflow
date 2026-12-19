@@ -432,7 +432,7 @@ onMounted(() => {
 }
 
 .create-button {
-  background: #2563eb;
+  background: #2f5bff;
   color: white;
 }
 
@@ -543,7 +543,7 @@ onMounted(() => {
   cursor: not-allowed;
 }
 
-.edit-action { color: #2563eb; }
+.edit-action { color: #2f5bff; }
 .archive-action { color: #dc2626; }
 .restore-action { color: #15803d; }
 

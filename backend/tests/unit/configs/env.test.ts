@@ -8,6 +8,10 @@ const setupEnvironment = () => {
   vi.stubEnv("CLOUDINARY_CLOUD_NAME", "test-cloud");
   vi.stubEnv("CLOUDINARY_API_KEY", "test-api-key");
   vi.stubEnv("CLOUDINARY_API_SECRET", "test-api-secret");
+  vi.stubEnv("SMTP_HOST", "smtp.example.com");
+  vi.stubEnv("SMTP_PORT", "587");
+  vi.stubEnv("SMTP_USER", "test@example.com");
+  vi.stubEnv("SMTP_PASS", "test-smtp-password");
 };
 
 const loadConfig = async () => {
@@ -85,15 +89,4 @@ describe("PayWay environment URL configuration", () => {
     );
   });
 
-  it("preserves the legacy PayWay URL getters", async () => {
-    setupEnvironment();
-    vi.stubEnv("PAYWAY_BASE_URL", "https://legacy.example.com");
-
-    const config = await loadConfig();
-
-    expect(config.PAYWAY_BASE_URL).toBe("https://legacy.example.com");
-    expect(config.PAYWAY_PURCHASE_URL).toBe(
-      "https://legacy.example.com/api/payment-gateway/v1/payments/purchase",
-    );
-  });
 });

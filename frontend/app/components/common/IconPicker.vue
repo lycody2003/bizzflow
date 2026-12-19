@@ -217,7 +217,7 @@ function loadMore() {
   color: #6b7280;
 
   &:focus-within {
-    border-color: #2563eb;
+    border-color: #2f5bff;
   }
 
   input {
@@ -270,17 +270,17 @@ function loadMore() {
   }
 
   &:hover:not(:disabled) {
-    border-color: #93c5fd;
+    border-color: #9fbcff;
     background: #eff6ff;
   }
 
   &.selected {
-    border-color: #2563eb;
+    border-color: #2f5bff;
     background: #eff6ff;
-    color: #2563eb;
+    color: #2f5bff;
 
     span {
-      color: #2563eb;
+      color: #2f5bff;
       font-weight: 600;
     }
   }

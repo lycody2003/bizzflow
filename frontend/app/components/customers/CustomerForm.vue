@@ -240,7 +240,7 @@ function handleSubmit() {
   input:focus,
   select:focus,
   textarea:focus {
-    border-color: #2563eb;
+    border-color: #2f5bff;
   }
 
   select:disabled {
@@ -297,8 +297,8 @@ function handleSubmit() {
 }
 
 .submit-button {
-  border-color: #2563eb !important;
-  background: #2563eb;
+  border-color: #2f5bff !important;
+  background: #2f5bff;
   color: #fff;
 }
 

@@ -631,7 +631,7 @@ onMounted(loadOverview)
 
 .eyebrow {
   display: block;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -672,12 +672,12 @@ onMounted(loadOverview)
 }
 
 .primary-button {
-  border: 1px solid #3156a3;
-  background: #3156a3;
+  border: 1px solid #2f5bff;
+  background: #2f5bff;
   color: #fff;
 
   &:hover:not(:disabled) {
-    background: #274886;
+    background: #1c43d6;
   }
 }
 
@@ -772,14 +772,14 @@ onMounted(loadOverview)
   border: 1px solid #dce6f9;
   border-radius: 9px;
   background: #f7faff;
-  color: #4f617c;
+  color: #556b8e;
   font-size: 10px;
   line-height: 1.55;
 
   > .iconify {
     flex: none;
     margin-top: 1px;
-    color: #3156a3;
+    color: #2f5bff;
     font-size: 14px;
   }
 }
@@ -896,7 +896,7 @@ onMounted(loadOverview)
   background: #f7faff;
 
   strong {
-    color: #3156a3;
+    color: #2f5bff;
     font-size: 20px;
     font-weight: 760;
     white-space: nowrap;
@@ -930,7 +930,7 @@ onMounted(loadOverview)
   padding: 4px 7px;
   border-radius: 6px;
   background: #f4f7fc;
-  color: #4f617c;
+  color: #556b8e;
   font-size: 9px;
   font-weight: 650;
 
@@ -985,7 +985,7 @@ onMounted(loadOverview)
 
 .plan-card-current {
   border-color: #9fb4e2;
-  box-shadow: 0 8px 26px -16px rgb(49 86 163 / 30%);
+  box-shadow: 0 8px 26px -16px rgb(47 91 255 / 30%);
 }
 
 .plan-card-top {
@@ -1002,7 +1002,7 @@ onMounted(loadOverview)
   gap: 3px;
   padding: 3px 6px;
   border-radius: 5px;
-  background: #3156a3;
+  background: #2f5bff;
   color: #fff;
   font-size: 8px;
   font-weight: 700;
@@ -1085,7 +1085,7 @@ onMounted(loadOverview)
   height: 22px;
   border-radius: 6px;
   background: #eef4ff;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 12px;
 }
 
@@ -1096,14 +1096,14 @@ onMounted(loadOverview)
   border: 1px solid #cfdaed;
   border-radius: 8px;
   background: #fff;
-  color: #3156a3;
+  color: #2f5bff;
   cursor: pointer;
   font: inherit;
   font-size: 10px;
   font-weight: 700;
 
   &:hover:not(:disabled) {
-    border-color: #3156a3;
+    border-color: #2f5bff;
     background: #f7faff;
   }
 
@@ -1114,12 +1114,12 @@ onMounted(loadOverview)
 }
 
 .plan-button-primary {
-  border-color: #3156a3;
-  background: #3156a3;
+  border-color: #2f5bff;
+  background: #2f5bff;
   color: #fff;
 
   &:hover:not(:disabled) {
-    background: #274886;
+    background: #1c43d6;
   }
 }
 
@@ -1250,7 +1250,7 @@ onMounted(loadOverview)
 .history-failed { background: #fef2f2; color: #b91c1c; }
 .history-expired { background: #f2f4f7; color: #667085; }
 .history-cancelled { background: #f2f4f7; color: #667085; }
-.history-requires_review { background: #f4f0ff; color: #6941c6; }
+.history-requires_review { background: #f4f0ff; color: #6c52d9; }
 
 .billing-footer {
   display: flex;
@@ -1269,7 +1269,7 @@ onMounted(loadOverview)
     > .iconify {
       flex: none;
       margin-top: 1px;
-      color: #3156a3;
+      color: #2f5bff;
       font-size: 13px;
     }
   }
@@ -1305,7 +1305,7 @@ onMounted(loadOverview)
   width: 27px;
   height: 27px;
   border: 3px solid #e5eaf1;
-  border-top-color: #3156a3;
+  border-top-color: #2f5bff;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }

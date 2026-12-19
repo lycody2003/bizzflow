@@ -20,24 +20,6 @@ class AuthController {
     res.clearCookie("refreshToken", cookieConfig.refreshToken);
   };
 
-  register = async (
-    _req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<void> => {
-    try {
-      const result = await authService.register(res.locals.validated.body);
-
-      this.setRefreshCookie(res, result.refreshToken);
-
-      const { refreshToken, ...responseData } = result;
-
-      responseHelper.success(res, "Registration successful", responseData, 201);
-    } catch (error) {
-      next(error);
-    }
-  };
-
   login = async (
     _req: Request,
     res: Response,

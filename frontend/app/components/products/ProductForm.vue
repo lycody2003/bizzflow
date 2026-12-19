@@ -903,8 +903,8 @@ form {
     font-size: 13px;
 
     &:focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgb(37 99 235 / 10%);
+      border-color: #2f5bff;
+      box-shadow: 0 0 0 3px rgb(47 91 255 / 10%);
     }
 
     &:disabled {
@@ -1023,12 +1023,12 @@ form {
 }
 
 .upload-image-button {
-  border-color: #2563eb;
-  background: #2563eb;
+  border-color: #2f5bff;
+  background: #2f5bff;
   color: #fff;
 
   &:hover:not(:disabled) {
-    background: #1d4ed8;
+    background: #1c43d6;
   }
 }
 
@@ -1068,11 +1068,11 @@ form {
   transition: border-color 0.15s, background 0.15s;
 
   &:hover:not(:disabled) {
-    border-color: #93c5fd;
+    border-color: #9fbcff;
   }
 
   &.selected {
-    border-color: #2563eb;
+    border-color: #2f5bff;
     background: #eff6ff;
   }
 
@@ -1096,7 +1096,7 @@ form {
 
 .barcode-mode.selected .mode-icon {
   background: #dbeafe;
-  color: #2563eb;
+  color: #2f5bff;
 }
 
 .mode-content {
@@ -1121,7 +1121,7 @@ form {
 
 .selected-icon {
   flex-shrink: 0;
-  color: #2563eb;
+  color: #2f5bff;
 }
 
 .barcode-fields {
@@ -1138,7 +1138,7 @@ form {
   padding: 10px 12px;
   border-radius: 6px;
   background: #eff6ff;
-  color: #1d4ed8;
+  color: #1c43d6;
   font-size: 11px;
   line-height: 1.5;
 
@@ -1188,8 +1188,8 @@ form {
 }
 
 .submit-button {
-  border: 1px solid #2563eb;
-  background: #2563eb;
+  border: 1px solid #2f5bff;
+  background: #2f5bff;
   color: #fff;
 }
 

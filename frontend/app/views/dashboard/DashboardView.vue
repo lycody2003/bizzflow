@@ -285,7 +285,7 @@ const peakSalesDay = computed(() => {
 })
 
 const paymentPalette = [
-  '#3156a3',
+  '#2f5bff',
   '#0f9f6e',
   '#e39a17',
   '#7c5cdb',
@@ -1175,7 +1175,7 @@ onBeforeUnmount(() => {
 
 .eyebrow {
   display: block;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -1207,13 +1207,13 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 
   > .iconify {
-    color: #3156a3;
+    color: #2f5bff;
     font-size: 14px;
   }
 }
 
 .role-chip {
-  color: #3156a3;
+  color: #2f5bff;
   background: #f5f8ff;
   border-color: #dce6f9;
 }
@@ -1283,12 +1283,12 @@ onBeforeUnmount(() => {
     cursor: pointer;
 
     &:hover {
-      color: #3156a3;
+      color: #2f5bff;
     }
 
     &.active {
       background: #fff;
-      color: #3156a3;
+      color: #2f5bff;
       box-shadow: 0 1px 5px rgb(16 24 40 / 10%);
     }
   }
@@ -1305,7 +1305,7 @@ onBeforeUnmount(() => {
     padding: 6px 9px;
 
     &.active {
-      background: #3156a3;
+      background: #2f5bff;
       color: #fff;
       box-shadow: none;
     }
@@ -1325,7 +1325,7 @@ onBeforeUnmount(() => {
 
   > .iconify {
     margin-right: 2px;
-    color: #3156a3;
+    color: #2f5bff;
     font-size: 14px;
   }
 }
@@ -1380,17 +1380,17 @@ onBeforeUnmount(() => {
   &:hover {
     border-color: #aebedf;
     background: #f8faff;
-    color: #3156a3;
+    color: #2f5bff;
   }
 }
 
 .quick-action-primary {
-  border-color: #3156a3;
-  background: #3156a3;
+  border-color: #2f5bff;
+  background: #2f5bff;
   color: #fff;
 
   &:hover {
-    background: #274886;
+    background: #1c43d6;
     color: #fff;
   }
 }
@@ -1506,12 +1506,12 @@ onBeforeUnmount(() => {
 
 .comparison-new {
   background: #eff4ff;
-  color: #3156a3;
+  color: #2f5bff;
 }
 
 .tone-blue {
   background: #eef4ff;
-  color: #3156a3;
+  color: #2f5bff;
 }
 
 .tone-green {
@@ -1521,7 +1521,7 @@ onBeforeUnmount(() => {
 
 .tone-violet {
   background: #f1edff;
-  color: #6941c6;
+  color: #6c52d9;
 }
 
 .tone-amber {
@@ -1680,7 +1680,7 @@ onBeforeUnmount(() => {
 
 .count-chip {
   background: #f1f4fa;
-  color: #3156a3;
+  color: #2f5bff;
 }
 
 .chart-card {
@@ -1915,7 +1915,7 @@ onBeforeUnmount(() => {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: #3156a3;
+    background: #2f5bff;
   }
 }
 
@@ -1925,7 +1925,7 @@ onBeforeUnmount(() => {
   gap: 4px;
   flex: none;
   padding-top: 4px;
-  color: #3156a3;
+  color: #2f5bff;
   font-size: 10px;
   font-weight: 700;
   text-decoration: none;
@@ -2108,7 +2108,7 @@ onBeforeUnmount(() => {
 
 .activity-sale {
   background: #eef4ff;
-  color: #3156a3;
+  color: #2f5bff;
 }
 
 .activity-purchase {
@@ -2155,7 +2155,7 @@ onBeforeUnmount(() => {
 
 .activity-type-sale {
   background: #eef4ff;
-  color: #3156a3;
+  color: #2f5bff;
 }
 
 .activity-type-purchase {
@@ -2195,7 +2195,7 @@ onBeforeUnmount(() => {
 }
 
 .activity-open {
-  color: #3156a3;
+  color: #2f5bff;
   background: #f1f4fa;
   text-decoration: none;
 
@@ -2275,9 +2275,9 @@ onBeforeUnmount(() => {
 .retry-button {
   min-height: 36px;
   padding: 0 14px;
-  border: 1px solid #3156a3;
+  border: 1px solid #2f5bff;
   border-radius: 8px;
-  background: #3156a3;
+  background: #2f5bff;
   color: #fff;
   cursor: pointer;
   font: inherit;
@@ -2285,7 +2285,7 @@ onBeforeUnmount(() => {
   font-weight: 650;
 
   &:hover {
-    background: #274886;
+    background: #1c43d6;
   }
 }
 
