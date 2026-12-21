@@ -2,6 +2,11 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { PayWayPayment, Sale, SalesCurrency } from '~/types/sales'
 import { getApiErrorMessage } from '@utils/api-error'
+import {
+  getSafeAbaDeeplink,
+  getSafePayWayCheckoutUrl,
+  getSafePayWayQrImage,
+} from '@utils/payment-links'
 
 const props = defineProps<{
   saleId: string
@@ -47,27 +52,15 @@ const formattedAmount = computed(() =>
 )
 
 const qrImageSrc = computed(() => {
-  const image = transaction.value?.qrImage
-  if (!image) return ''
-  if (image.startsWith('data:image/') || image.startsWith('https://')) {
-    return image
-  }
-  return ''
+  return getSafePayWayQrImage(transaction.value?.qrImage)
 })
 
 const safeDeeplink = computed(() => {
-  const link = transaction.value?.abapayDeeplink
-  if (!link) return ''
-  if (link.startsWith('abamobilebank://') || link.startsWith('https://')) {
-    return link
-  }
-  return ''
+  return getSafeAbaDeeplink(transaction.value?.abapayDeeplink)
 })
 
 const safeCheckoutUrl = computed(() => {
-  const url = transaction.value?.checkoutQrUrl
-  if (!url || !url.startsWith('https://')) return ''
-  return url
+  return getSafePayWayCheckoutUrl(transaction.value?.checkoutQrUrl)
 })
 
 const expiryLabel = computed(() => {
@@ -296,6 +289,7 @@ onBeforeUnmount(() => {
             <img
               v-if="qrImageSrc"
               :src="qrImageSrc"
+              referrerpolicy="no-referrer"
               class="payway-qr-image"
               alt="ABA PayWay KHQR payment code"
             />
@@ -308,6 +302,7 @@ onBeforeUnmount(() => {
             <a
               v-if="safeDeeplink"
               :href="safeDeeplink"
+              rel="noopener noreferrer"
               class="payway-link-button"
             >
               Open ABA Mobile to pay

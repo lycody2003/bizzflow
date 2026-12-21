@@ -3,6 +3,7 @@ import multer from "multer";
 import type { Request, Response, NextFunction } from "express";
 
 import AppError from "@shared-errors/app.error";
+import { matchesAllowedImageType } from "@shared-helpers/image-file.helper";
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -39,6 +40,15 @@ class BusinessLogoUploadMiddleware {
       if (!error) {
         if (!req.file) {
           return next(new AppError("Logo file is required", 400));
+        }
+
+        if (!matchesAllowedImageType(req.file.mimetype, req.file.buffer)) {
+          return next(
+            new AppError(
+              "Logo contents must be a valid JPEG, PNG, or WebP image",
+              400,
+            ),
+          );
         }
 
         return next();

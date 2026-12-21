@@ -12,7 +12,9 @@ services:
       - --bind_ip_all
 
     ports:
-      - "27017:27017"
+      # Development-only MongoDB. Bind to loopback so it is not exposed to
+      # other machines on the network.
+      - "127.0.0.1:27017:27017"
 
     volumes:
       - bizzflow_mongo_data:/data/db

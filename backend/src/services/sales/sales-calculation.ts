@@ -1,5 +1,7 @@
 import Decimal from "decimal.js";
 
+import { isSafeMoneyAmount } from "../../shared/helpers/money.helper";
+
 export type SalesCurrency = "USD" | "KHR";
 
 export type DiscountType = "fixed" | "percentage";
@@ -69,6 +71,12 @@ class SalesCalculation {
 
     if (!amount.isFinite() || amount.lt(0)) {
       throw new Error(`${fieldName} must be a non-negative number.`);
+    }
+
+    if (!isSafeMoneyAmount(amount)) {
+      throw new Error(
+        `${fieldName} must not exceed the supported amount or precision.`,
+      );
     }
 
     return amount;

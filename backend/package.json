@@ -15,6 +15,7 @@
     "migrate:inventory-indexes": "tsx scripts/migrations/migrate-inventory-indexes.ts",
     "migrate:customer-code-counters": "tsx scripts/migrations/migrate-customer-code-counters.ts",
     "migrate:customer-indexes": "tsx scripts/migrations/migrate-customer-indexes.ts",
+    "migrate:indexes": "tsx scripts/migrations/ensure-indexes.ts",
     "seed:superadmin": "tsx scripts/seed-superadmin.ts",
     "test": "vitest run"
   },
@@ -29,7 +30,7 @@
     "express-rate-limit": "^8.7.2",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^8.19.0",
+    "mongoose": "^9.13.6",
     "morgan": "^1.10.0",
     "multer": "^2.5.0",
     "nodemailer": "^10.6.8",

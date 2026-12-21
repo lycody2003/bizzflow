@@ -60,9 +60,9 @@ const handleEscapeKey = (event: KeyboardEvent): void => {
 const handleLogout = async (): Promise<void> => {
   if (authStore.isLoading.value) return
 
-  closeMenu()
-
-  await authStore.logout()
+  if (await authStore.logout()) {
+    closeMenu()
+  }
 }
 
 const userAvatar = computed(() => {
@@ -180,6 +180,13 @@ onBeforeUnmount(() => {
           <Icon name="lucide:log-out" />
           {{ authStore.isLoading.value ? 'Signing out...' : 'Sign out' }}
         </button>
+        <p
+          v-if="authStore.logoutError.value"
+          class="logout-error"
+          role="alert"
+        >
+          {{ authStore.logoutError.value }}
+        </p>
       </div>
     </Transition>
   </div>
@@ -431,6 +438,13 @@ onBeforeUnmount(() => {
       color: #b42318;
     }
   }
+}
+
+.logout-error {
+  margin: 6px 10px 4px;
+  color: #b42318;
+  font-size: 11px;
+  line-height: 1.4;
 }
 
 .dropdown-enter-active,

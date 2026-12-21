@@ -4,6 +4,9 @@ import AppError from '@shared-errors/app.error'
 
 class PasswordService {
   private readonly saltRounds = 12
+  // An inert bcrypt hash used to equalize work for unknown account emails.
+  private readonly dummyPasswordHash =
+    '$2b$12$O.D1PrLBTz5UwoZKDfvEyeHiOuLul2RO1x06XvHl4CupJ6SKIwuKm'
 
   async hashPassword(password: string): Promise<string> {
     if (!password) {
@@ -30,6 +33,10 @@ class PasswordService {
     }
 
     return bcrypt.compare(password, passwordHash)
+  }
+
+  async performDummyPasswordCheck(password: string): Promise<void> {
+    await bcrypt.compare(password, this.dummyPasswordHash)
   }
 }
 

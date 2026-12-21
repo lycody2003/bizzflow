@@ -75,6 +75,14 @@ async function handleLogout() {
         </div>
       </div>
 
+      <p
+        v-if="authStore.logoutError.value"
+        class="admin-logout-error"
+        role="alert"
+      >
+        {{ authStore.logoutError.value }}
+      </p>
+
       <div class="admin-account">
         <span class="admin-avatar">{{ adminInitials }}</span>
 
@@ -260,6 +268,13 @@ async function handleLogout() {
   margin-top: 12px;
   padding-top: 14px;
   border-top: 1px solid rgb(255 255 255 / 10%);
+}
+
+.admin-logout-error {
+  margin: 0 0 10px;
+  color: #fecaca;
+  font-size: 11px;
+  line-height: 1.45;
 }
 
 .admin-avatar {

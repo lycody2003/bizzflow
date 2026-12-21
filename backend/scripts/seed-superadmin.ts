@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 import configEnv from "../src/configs/env";
 import SuperAdmin from "../src/models/super-admin.model";
+import SuperAdminRefreshToken from "../src/models/super-admin-refresh-token.model";
 import passwordService from "../src/services/auth/password.service";
 
 function getArg(name: string): string | undefined {
@@ -58,8 +59,16 @@ async function main() {
       existing.firstName = firstName;
       existing.lastName = lastName;
       existing.passwordHash = passwordHash;
+      existing.tokenVersion = (existing.tokenVersion ?? 0) + 1;
       existing.status = "active";
       await existing.save();
+      await SuperAdminRefreshToken.updateMany(
+        {
+          adminId: existing._id,
+          revokedAt: null,
+        },
+        { $set: { revokedAt: new Date() } },
+      );
 
       console.log(`Super admin password reset for ${email}.`);
     } else {

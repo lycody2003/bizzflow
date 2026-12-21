@@ -35,7 +35,10 @@ class AuthService {
       .sort({ createdAt: -1 })
       .select("+passwordHash");
 
-    if (!request) return null;
+    if (!request) {
+      await passwordService.performDummyPasswordCheck(password);
+      return null;
+    }
 
     const passwordMatches = await passwordService.comparePassword(
       password,
@@ -95,6 +98,7 @@ class AuthService {
       userId: user._id,
       tokenHash: refreshTokenData.tokenHash,
       expiresAt: refreshTokenData.expiresAt,
+      tokenVersion: user.tokenVersion ?? 0,
     });
 
     user.lastLoginAt = new Date();
@@ -105,6 +109,7 @@ class AuthService {
       accessToken: tokenService.generateAccessToken({
         userId: user._id.toString(),
         email: user.email,
+        tokenVersion: user.tokenVersion ?? 0,
       }),
       refreshToken: refreshTokenData.token,
       tokenType: "Bearer",
@@ -167,6 +172,10 @@ class AuthService {
           throw new AppError("Invalid or expired refresh token", 401);
         }
 
+        if ((storedToken.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) {
+          throw new AppError("Invalid or expired refresh token", 401);
+        }
+
         const newRefreshToken = tokenService.generateRefreshToken();
 
         storedToken.revokedAt = new Date();
@@ -180,6 +189,7 @@ class AuthService {
               userId: user._id,
               tokenHash: newRefreshToken.tokenHash,
               expiresAt: newRefreshToken.expiresAt,
+              tokenVersion: user.tokenVersion ?? 0,
             },
           ],
           { session },
@@ -190,6 +200,7 @@ class AuthService {
           accessToken: tokenService.generateAccessToken({
             userId: user._id.toString(),
             email: user.email,
+            tokenVersion: user.tokenVersion ?? 0,
           }),
           refreshToken: newRefreshToken.token,
           tokenType: "Bearer",

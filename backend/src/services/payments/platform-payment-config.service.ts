@@ -136,6 +136,8 @@ class PlatformPaymentConfigService {
         _id: configuration._id,
         provider: "payway",
         environment,
+        merchantId: configuration.merchantId,
+        encryptedApiKey: configuration.encryptedApiKey,
       },
       { $set: { status: "active" } },
       { new: true, runValidators: true },
@@ -143,8 +145,8 @@ class PlatformPaymentConfigService {
 
     if (!activated) {
       throw new AppError(
-        "Unable to activate platform PayWay configuration.",
-        500,
+        "Platform PayWay credentials changed during verification. Save and verify them again.",
+        409,
       );
     }
 

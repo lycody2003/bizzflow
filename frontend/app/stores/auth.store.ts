@@ -5,11 +5,13 @@ import type {
 } from '../types/auth'
 
 import useAuthService from '../services/auth.service'
+import useBusiness from '../composables/useBusiness'
 
 let initializationPromise: Promise<void> | null = null
 
 export default function useAuthStore() {
   const authService = useAuthService()
+  const { resetBusinessProfile } = useBusiness()
 
   const user = useState<AuthUser | null>(
     'auth-user',
@@ -28,8 +30,15 @@ export default function useAuthStore() {
     () => false,
   )
 
+  const logoutError = useState<string | null>(
+    'auth-logout-error',
+    () => null,
+  )
+
   const login = async (input: LoginInput): Promise<AuthUser> => {
     isLoading.value = true
+    logoutError.value = null
+    resetBusinessProfile()
 
     try {
       const response = await authService.login(input)
@@ -53,6 +62,7 @@ export default function useAuthStore() {
     } catch (error) {
       authService.accessToken.value = null
       user.value = null
+      resetBusinessProfile()
       throw error
     } finally {
       isLoading.value = false
@@ -62,6 +72,7 @@ export default function useAuthStore() {
   const fetchCurrentUser = async (): Promise<AuthUser | null> => {
     if (!authService.accessToken.value) {
       user.value = null
+      resetBusinessProfile()
       return null
     }
 
@@ -70,6 +81,7 @@ export default function useAuthStore() {
     if (!response.data) {
       authService.accessToken.value = null
       user.value = null
+      resetBusinessProfile()
       return null
     }
 
@@ -101,6 +113,7 @@ export default function useAuthStore() {
       } catch {
         authService.accessToken.value = null
         user.value = null
+        resetBusinessProfile()
       } finally {
         isInitialized.value = true
         isLoading.value = false
@@ -111,17 +124,32 @@ export default function useAuthStore() {
     return initializationPromise
   }
 
-  const logout = async (): Promise<void> => {
+  const logout = async (): Promise<boolean> => {
     isLoading.value = true
+    logoutError.value = null
 
     try {
-      await authService.logout()
-    } finally {
+      try {
+        await authService.logout()
+      } catch (error) {
+        // Keep the authenticated UI state intact when the server did not
+        // confirm logout. Otherwise a reload could silently sign the user
+        // back in from the still-valid HttpOnly refresh cookie.
+        logoutError.value =
+          error instanceof Error && error.message
+            ? error.message
+            : 'Unable to sign out. Check your connection and try again.'
+        return false
+      }
+
       user.value = null
       authService.accessToken.value = null
+      resetBusinessProfile()
       isInitialized.value = true
-      isLoading.value = false
       await navigateTo('/auth/login')
+      return true
+    } finally {
+      isLoading.value = false
     }
   }
 
@@ -130,6 +158,7 @@ export default function useAuthStore() {
     isAuthenticated,
     isLoading,
     isInitialized,
+    logoutError,
     login,
     fetchCurrentUser,
     initialize,

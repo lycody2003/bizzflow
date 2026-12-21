@@ -3,6 +3,11 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import useSubscriptionBillingService from '~/services/subscription/subscription-billing.service'
 import type { BillingPayment } from '~/types/billing'
 import { getApiErrorMessage } from '@utils/api-error'
+import {
+  getSafeAbaDeeplink,
+  getSafePayWayCheckoutUrl,
+  getSafePayWayQrImage,
+} from '@utils/payment-links'
 
 const props = defineProps<{
   payment: BillingPayment
@@ -26,27 +31,15 @@ let pollTimer: ReturnType<typeof setTimeout> | null = null
 let disposed = false
 
 const qrImageSrc = computed(() => {
-  const image = props.payment.qrImage
-  if (!image) return ''
-  if (image.startsWith('data:image/') || image.startsWith('https://')) {
-    return image
-  }
-  return ''
+  return getSafePayWayQrImage(props.payment.qrImage)
 })
 
 const safeDeeplink = computed(() => {
-  const link = props.payment.abapayDeeplink
-  if (!link) return ''
-  if (link.startsWith('abamobilebank://') || link.startsWith('https://')) {
-    return link
-  }
-  return ''
+  return getSafeAbaDeeplink(props.payment.abapayDeeplink)
 })
 
 const safeCheckoutUrl = computed(() => {
-  const url = props.payment.checkoutQrUrl
-  if (!url || !url.startsWith('https://')) return ''
-  return url
+  return getSafePayWayCheckoutUrl(props.payment.checkoutQrUrl)
 })
 
 const formattedAmount = computed(() =>
@@ -225,6 +218,7 @@ onBeforeUnmount(() => {
           <div v-if="qrImageSrc" class="qr-frame">
             <img
               :src="qrImageSrc"
+              referrerpolicy="no-referrer"
               :alt="`KHQR code for ${payment.planName} subscription`"
             >
           </div>

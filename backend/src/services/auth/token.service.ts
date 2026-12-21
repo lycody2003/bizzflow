@@ -8,11 +8,13 @@ interface AccessTokenPayload {
   sub: string;
   email: string;
   type: "access" | "superadmin";
+  ver?: number;
 }
 
 interface VerifiedAccessToken {
   userId: string;
   email: string;
+  tokenVersion: number;
 }
 
 interface RefreshTokenResult {
@@ -23,13 +25,14 @@ interface RefreshTokenResult {
 
 class TokenService {
   private signAccessToken(
-    payload: { userId: string; email: string },
+    payload: { userId: string; email: string; tokenVersion?: number },
     type: AccessTokenPayload["type"],
   ): string {
     const tokenPayload: AccessTokenPayload = {
       sub: payload.userId,
       email: payload.email,
       type,
+      ver: payload.tokenVersion ?? 0,
     };
 
     return jwt.sign(tokenPayload, configEnv.JWT_ACCESS_SECRET, {
@@ -39,13 +42,18 @@ class TokenService {
     });
   }
 
-  generateAccessToken(payload: { userId: string; email: string }): string {
+  generateAccessToken(payload: {
+    userId: string;
+    email: string;
+    tokenVersion?: number;
+  }): string {
     return this.signAccessToken(payload, "access");
   }
 
   generateSuperAdminAccessToken(payload: {
     userId: string;
     email: string;
+    tokenVersion?: number;
   }): string {
     return this.signAccessToken(payload, "superadmin");
   }
@@ -68,9 +76,20 @@ class TokenService {
         throw new AppError("Invalid access token", 401);
       }
 
+      const tokenVersion = decoded.ver ?? 0;
+
+      if (
+        typeof tokenVersion !== "number" ||
+        !Number.isInteger(tokenVersion) ||
+        tokenVersion < 0
+      ) {
+        throw new AppError("Invalid access token", 401);
+      }
+
       return {
         userId: decoded.sub,
         email: decoded.email,
+        tokenVersion,
       };
     } catch (error) {
       if (error instanceof AppError) {

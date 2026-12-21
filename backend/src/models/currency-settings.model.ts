@@ -47,7 +47,10 @@ const currencySettingsSchema = new Schema<CurrencySettingsDocument>(
   },
 );
 
-currencySettingsSchema.index({ businessId: 1 }, { unique: true });
+currencySettingsSchema.index(
+  { businessId: 1 },
+  { unique: true, name: "business_currency_settings_unique" },
+);
 
 const CurrencySettings =
   mongoose.models.CurrencySettings ||

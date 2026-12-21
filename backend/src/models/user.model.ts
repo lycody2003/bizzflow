@@ -9,6 +9,7 @@ export interface UserDocument extends Document {
   roleId: Types.ObjectId | null;
   avatarUrl: string | null;
   avatarPublicId: string | null;
+  tokenVersion: number;
   status: "active" | "inactive" | "suspended";
   lastLoginAt?: Date | null;
   createdAt: Date;
@@ -68,6 +69,12 @@ const userSchema = new Schema<UserDocument>(
       default: null,
     },
 
+    tokenVersion: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     status: {
       type: String,
       enum: ["active", "inactive", "suspended"],
@@ -90,7 +97,7 @@ userSchema.index({ businessId: 1, roleId: 1 });
 
 userSchema.set("toJSON", {
   transform: (_document, returnedObject) => {
-    const { passwordHash, ...safeObject } = returnedObject;
+    const { passwordHash, tokenVersion, ...safeObject } = returnedObject;
 
     return safeObject;
   },

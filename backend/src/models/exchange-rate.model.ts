@@ -65,11 +65,12 @@ const exchangeRateSchema = new Schema<ExchangeRateDocument>(
 
 exchangeRateSchema.index(
   { businessId: 1, baseCurrency: 1, targetCurrency: 1, effectiveAt: -1 },
+  { name: "business_exchange_rate_history" },
 );
 
 exchangeRateSchema.index(
   { businessId: 1, baseCurrency: 1, targetCurrency: 1, effectiveAt: 1 },
-  { unique: true },
+  { unique: true, name: "business_exchange_rate_effective_unique" },
 );
 
 const ExchangeRate =

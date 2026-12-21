@@ -1,4 +1,4 @@
-import type { FilterQuery } from "mongoose";
+import type { QueryFilter } from "mongoose";
 
 import Business from "@models/business.model";
 import BusinessRole, {
@@ -57,7 +57,7 @@ class RoleService {
   ) {
     await this.verifyBusinessOwnership(userId, businessId);
 
-    const query: FilterQuery<BusinessRoleDocument> = {
+    const query: QueryFilter<BusinessRoleDocument> = {
       businessId,
     };
 

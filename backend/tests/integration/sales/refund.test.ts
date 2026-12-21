@@ -254,4 +254,44 @@ describe("Sales Integration - Refunds", () => {
     expect(sale?.refunds).toHaveLength(0);
     expect(sale?.refundedAmount).toBe("0");
   });
+
+  it("does not record a local refund for a PayWay-backed payment", async () => {
+    const saleId = await createCompletedSale();
+
+    await Sale.updateOne(
+      { _id: saleId, businessId: fixtures.businessId },
+      {
+        $set: {
+          payments: [
+            {
+              amount: "10.00",
+              method: "payway",
+              note: null,
+              paidAt: new Date(),
+              paidBy: null,
+              paymentTransactionId: new mongoose.Types.ObjectId(),
+            },
+          ],
+          refundedAmount: "0",
+          refunds: [],
+        },
+      },
+    );
+
+    const refundResponse = await addRefund(saleId, {
+      amount: 10,
+      reason: "Attempted local refund for provider payment",
+    });
+
+    expect(refundResponse.status).toBe(409);
+    expect(refundResponse.body.success).toBe(false);
+
+    const sale = await Sale.findOne({
+      _id: saleId,
+      businessId: fixtures.businessId,
+    });
+
+    expect(sale?.refunds).toHaveLength(0);
+    expect(sale?.refundedAmount).toBe("0");
+  });
 });

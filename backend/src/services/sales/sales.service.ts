@@ -16,6 +16,7 @@ import Decimal from "decimal.js";
 import salesCalculation from "@services/sales/sales-calculation";
 import currencyService from "@services/currency/currency.service";
 import AppError from "@shared-errors/app.error";
+import { isSafeMoneyAmount } from "@shared-helpers/money.helper";
 
 interface SaleDiscountInput {
   type: SalesDiscountType;
@@ -655,6 +656,8 @@ class SalesService {
     const amount = new Decimal(input.amount);
     if (!amount.isFinite() || amount.lte(0))
       throw new AppError("Payment amount must be greater than zero.", 400);
+    if (!isSafeMoneyAmount(amount))
+      throw new AppError("Payment amount is outside the supported range.", 400);
     const session = await mongoose.startSession();
     let result: any;
     try {
@@ -767,6 +770,8 @@ class SalesService {
     const amount = new Decimal(input.amount);
     if (!amount.isFinite() || amount.lte(0))
       throw new AppError("Refund amount must be greater than zero.", 400);
+    if (!isSafeMoneyAmount(amount))
+      throw new AppError("Refund amount is outside the supported range.", 400);
     if (!input.reason?.trim())
       throw new AppError("Refund reason is required.", 400);
     const session = await mongoose.startSession();
@@ -779,6 +784,14 @@ class SalesService {
           status: { $in: ["completed", "cancelled"] },
         }).session(session);
         if (!sale) throw new AppError("Sale not found.", 404);
+
+        if (sale.payments.some((payment: any) => payment.method === "payway")) {
+          throw new AppError(
+            "PayWay refunds must be completed in the PayWay merchant portal before they are recorded here.",
+            409,
+          );
+        }
+
         const paid = sale.payments.reduce(
           (sum: Decimal, p: any) => sum.plus(p.amount),
           new Decimal(0),

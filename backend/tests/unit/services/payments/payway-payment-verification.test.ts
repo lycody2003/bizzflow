@@ -96,6 +96,7 @@ describe("PayWay payment verification", () => {
       payment_status_code: 0,
       payment_status: "APPROVED",
       total_amount: 12.5,
+      payment_amount: 12.5,
       payment_currency: "USD",
       ...overrides,
     },
@@ -126,6 +127,8 @@ describe("PayWay payment verification", () => {
       },
       payments: [],
       items: [],
+      grandTotal: "12.50",
+      currency: "USD",
     };
 
     mocks.transactionFindOne.mockResolvedValue(transaction);
@@ -239,6 +242,21 @@ describe("PayWay payment verification", () => {
   it("rejects an approved payment whose currency does not match", async () => {
     mocks.checkTransaction.mockResolvedValue(
       approvedResponse({ payment_currency: "KHR" }),
+    );
+
+    await expect(service.verifyPayment(input())).rejects.toMatchObject({
+      statusCode: 409,
+      message:
+        "PayWay confirmed payment details that do not match the stored transaction.",
+    });
+
+    expect(mocks.transactionFindOneAndUpdate).not.toHaveBeenCalled();
+    expect(mocks.inventoryFindOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it("rejects an approved payment whose actual paid amount does not match", async () => {
+    mocks.checkTransaction.mockResolvedValue(
+      approvedResponse({ payment_amount: 10 }),
     );
 
     await expect(service.verifyPayment(input())).rejects.toMatchObject({
@@ -394,6 +412,47 @@ describe("PayWay payment verification", () => {
     expect(mocks.transactionFindOneAndUpdate).not.toHaveBeenCalled();
     expect(mocks.inventoryFindOneAndUpdate).not.toHaveBeenCalled();
     expect(mocks.stockMovementCreate).not.toHaveBeenCalled();
+    expect(mocks.saleFindOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it("requires review when the locked sale total changed before verification", async () => {
+    transaction.status = "succeeded";
+    sale.grandTotal = "20.00";
+
+    const session = {
+      withTransaction: vi.fn(async (callback: () => Promise<void>) => callback()),
+      endSession: vi.fn().mockResolvedValue(undefined),
+    };
+    const query = (value: unknown) => {
+      const result = Promise.resolve(value) as Promise<any> & {
+        session: ReturnType<typeof vi.fn>;
+      };
+      result.session = vi.fn().mockResolvedValue(value);
+      return result;
+    };
+
+    vi.spyOn(mongoose, "startSession").mockResolvedValue(session as any);
+    mocks.transactionFindOne.mockImplementation(() => query(transaction));
+    mocks.saleFindOne.mockImplementation(() => query(sale));
+    mocks.transactionUpdateOne.mockImplementation(async () => {
+      transaction.saleCompletionStatus = "requires_review";
+      return { modifiedCount: 1 };
+    });
+
+    const result = await service.verifyPayment(input());
+
+    expect(result.saleCompletionStatus).toBe("requires_review");
+    expect(result.sale).toBeNull();
+    expect(mocks.transactionUpdateOne).toHaveBeenCalledWith(
+      expect.objectContaining({
+        _id: transaction._id,
+        businessId,
+        status: "succeeded",
+        saleCompletionStatus: "pending",
+      }),
+      { $set: { saleCompletionStatus: "requires_review" } },
+    );
+    expect(mocks.inventoryFindOneAndUpdate).not.toHaveBeenCalled();
     expect(mocks.saleFindOneAndUpdate).not.toHaveBeenCalled();
   });
 

@@ -1,8 +1,9 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import mongoose from "mongoose";
 import Decimal from "decimal.js";
 
 import configEnv from "@configs/env";
+import Business from "@models/business.model";
 import BusinessSubscription from "@models/business-subscription.model";
 import SubscriptionPayment from "@models/subscription-payment.model";
 import SubscriptionPlan from "@models/subscription-plan.model";
@@ -110,12 +111,19 @@ class SubscriptionBillingService {
 
   async getOverview(businessId: string) {
     const now = new Date();
+    const stalePendingBefore = new Date(now.getTime() - 30 * 60 * 1000);
 
     await SubscriptionPayment.updateMany(
       {
         businessId,
         status: "pending",
-        expiresAt: { $lte: now },
+        $or: [
+          { expiresAt: { $lte: now } },
+          {
+            expiresAt: null,
+            createdAt: { $lte: stalePendingBefore },
+          },
+        ],
       },
       { $set: { status: "expired" } },
     );
@@ -128,7 +136,7 @@ class SubscriptionBillingService {
         SubscriptionPayment.findOne({
           businessId,
           status: "pending",
-          expiresAt: { $gt: now },
+          $or: [{ expiresAt: { $gt: now } }, { expiresAt: null }],
         })
           .sort({ createdAt: -1 })
           .lean(),
@@ -208,22 +216,78 @@ class SubscriptionBillingService {
       );
     }
 
+    const lockToken = randomUUID();
     const now = new Date();
-
-    await SubscriptionPayment.updateMany(
+    const lockedBusiness = await Business.findOneAndUpdate(
       {
-        businessId,
-        status: "pending",
-        expiresAt: { $lte: now },
+        _id: businessId,
+        status: "active",
+        $or: [
+          { billingCheckoutLockExpiresAt: { $lte: now } },
+          { billingCheckoutLockExpiresAt: null },
+          { billingCheckoutLockExpiresAt: { $exists: false } },
+        ],
       },
-      { $set: { status: "expired" } },
+      {
+        $set: {
+          billingCheckoutLockToken: lockToken,
+          billingCheckoutLockExpiresAt: new Date(now.getTime() + 5 * 60 * 1000),
+        },
+      },
+      { new: true },
     );
 
-    const pendingPayment = await SubscriptionPayment.findOne({
-      businessId,
-      status: "pending",
-      expiresAt: { $gt: now },
-    }).select("_id");
+    if (!lockedBusiness) {
+      throw new AppError(
+        "Another subscription checkout is already in progress. Please wait and try again.",
+        409,
+      );
+    }
+
+    try {
+      const lockedExisting: any = await SubscriptionPayment.findOne({
+        businessId,
+        idempotencyKey: input.idempotencyKey,
+      }).lean();
+
+      if (lockedExisting) {
+        if (String(lockedExisting.planId) !== String(plan._id)) {
+          throw new AppError(
+            "This idempotency key belongs to another subscription plan.",
+            409,
+          );
+        }
+
+        return {
+          payment: this.toPublicPayment(lockedExisting),
+          subscription: await subscriptionAccessService.getForBusiness(
+            businessId,
+          ),
+        };
+      }
+
+      const stalePendingBefore = new Date(now.getTime() - 30 * 60 * 1000);
+
+      await SubscriptionPayment.updateMany(
+        {
+          businessId,
+          status: "pending",
+          $or: [
+            { expiresAt: { $lte: now } },
+            {
+              expiresAt: null,
+              createdAt: { $lte: stalePendingBefore },
+            },
+          ],
+        },
+        { $set: { status: "expired" } },
+      );
+
+      const pendingPayment = await SubscriptionPayment.findOne({
+        businessId,
+        status: "pending",
+        $or: [{ expiresAt: { $gt: now } }, { expiresAt: null }],
+      }).select("_id");
 
     if (pendingPayment) {
       throw new AppError(
@@ -266,6 +330,7 @@ class SubscriptionBillingService {
         status: "pending",
         idempotencyKey: input.idempotencyKey.trim(),
         merchantTransactionId,
+        expiresAt: new Date(Date.now() + 15 * 60 * 1000),
         createdBy: userId,
       });
     } catch (error) {
@@ -343,6 +408,20 @@ class SubscriptionBillingService {
       }
 
       throw error;
+    }
+    } finally {
+      await Business.updateOne(
+        {
+          _id: businessId,
+          billingCheckoutLockToken: lockToken,
+        },
+        {
+          $set: {
+            billingCheckoutLockToken: null,
+            billingCheckoutLockExpiresAt: null,
+          },
+        },
+      );
     }
   }
 
@@ -440,11 +519,16 @@ class SubscriptionBillingService {
 
       const expectedAmount = new Decimal(intent.amount.toString());
       const providerAmount = new Decimal(String(providerData.total_amount));
+      const providerPaymentAmount = new Decimal(
+        String(providerData.payment_amount),
+      );
 
       if (
         !expectedAmount.isFinite() ||
         !providerAmount.isFinite() ||
+        !providerPaymentAmount.isFinite() ||
         !expectedAmount.eq(providerAmount) ||
+        !expectedAmount.eq(providerPaymentAmount) ||
         providerData.payment_currency !== intent.currency
       ) {
         intent.status = "requires_review";

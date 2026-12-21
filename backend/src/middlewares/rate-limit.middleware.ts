@@ -1,5 +1,6 @@
 
-import { rateLimit } from 'express-rate-limit'
+import type { Request } from 'express'
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit'
 
 class RateLimitMiddleware {
   readonly login = rateLimit({
@@ -76,6 +77,19 @@ class RateLimitMiddleware {
     message: {
       success: false,
       message: 'Too many CSRF token requests. Please try again later.',
+    },
+  })
+
+  readonly passwordChange = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    keyGenerator: (req: Request) =>
+      req.auth?.userId ?? ipKeyGenerator(req.ip ?? ''),
+    message: {
+      success: false,
+      message: 'Too many password change attempts. Please try again later.',
     },
   })
 }

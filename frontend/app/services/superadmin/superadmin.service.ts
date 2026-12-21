@@ -55,16 +55,14 @@ export default function useSuperAdminService() {
   }
 
   async function logout(): Promise<void> {
-    try {
-      await api.request<unknown>('/superadmin/auth/logout', {
-        method: 'POST',
-        requiresCsrf: true,
-        retryOnUnauthorized: false,
-      })
-    } finally {
-      api.accessToken.value = null
-      api.clearCsrfToken()
-    }
+    await api.request<unknown>('/superadmin/auth/logout', {
+      method: 'POST',
+      requiresCsrf: true,
+      retryOnUnauthorized: false,
+    })
+
+    api.accessToken.value = null
+    api.clearCsrfToken()
   }
 
   async function getOverview(): Promise<SuperAdminOverview> {

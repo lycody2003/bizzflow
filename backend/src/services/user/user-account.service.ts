@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
 import User from "@models/user.model";
+import RefreshToken from "@models/refresh-token.model";
 import AppError from "@shared-errors/app.error";
 import passwordService from "@services/auth/password.service";
 
@@ -82,11 +83,48 @@ class UserAccountService {
       );
     }
 
-    user.passwordHash = await passwordService.hashPassword(
+    const newPasswordHash = await passwordService.hashPassword(
       input.newPassword,
     );
 
-    await user.save();
+    const session = await mongoose.startSession();
+
+    try {
+      await session.withTransaction(async () => {
+        const updated = await User.findOneAndUpdate(
+          {
+            _id: user._id,
+            status: "active",
+            passwordHash: user.passwordHash,
+          },
+          {
+            $set: { passwordHash: newPasswordHash },
+            $inc: { tokenVersion: 1 },
+          },
+          { new: true, session },
+        );
+
+        if (!updated) {
+          throw new AppError(
+            "Your password changed before this request completed. Please sign in again.",
+            409,
+          );
+        }
+
+        // A password change must invalidate every existing session, including
+        // refresh tokens that may already have been stolen by an attacker.
+        await RefreshToken.updateMany(
+          {
+            userId: user._id,
+            revokedAt: null,
+          },
+          { $set: { revokedAt: new Date() } },
+          { session },
+        );
+      });
+    } finally {
+      await session.endSession();
+    }
   }
 }
 

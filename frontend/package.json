@@ -33,5 +33,15 @@
     "sass": "^1.107.0",
     "vitest": "^5.0.5",
     "vue-tsc": "^3.3.14"
+  },
+  "overrides": {
+    "tar": "8.1.10",
+    "minimatch": "11.0.19",
+    "@vue/test-utils": {
+      "js-beautify": {
+        "glob": "15.0.9",
+        "editorconfig": "4.0.3"
+      }
+    }
   }
 }

@@ -337,6 +337,9 @@ onMounted(loadConfiguration)
               type="password"
               maxlength="500"
               placeholder="Enter API Key"
+              autocomplete="new-password"
+              autocapitalize="off"
+              spellcheck="false"
               required
               :disabled="saving"
             >

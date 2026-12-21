@@ -148,6 +148,34 @@ export class PayWayPaymentService {
       );
     }
 
+    // Re-read the authoritative values from the atomically locked document.
+    // A concurrent draft update may have committed after the initial read but
+    // before the reservation was acquired.
+    const lockedAmount = Number(reservedSale.grandTotal);
+    const lockedCurrency = reservedSale.currency;
+
+    if (
+      !Number.isFinite(lockedAmount) ||
+      lockedAmount <= 0 ||
+      reservedSale.payments?.length
+    ) {
+      await this.releaseReservation(
+        businessId,
+        saleId,
+        idempotencyKey,
+      );
+      throw new AppError("Sale amount must be greater than zero.", 400);
+    }
+
+    if (lockedCurrency !== "USD" && lockedCurrency !== "KHR") {
+      await this.releaseReservation(
+        businessId,
+        saleId,
+        idempotencyKey,
+      );
+      throw new AppError("Unsupported sale currency.", 400);
+    }
+
     // 4. Generate trusted provider transaction fields.
     const merchantTransactionId =
       `S${Date.now().toString(36)}${randomBytes(3).toString("hex")}`
@@ -167,9 +195,9 @@ export class PayWayPaymentService {
         saleId,
         provider: "payway",
         amount: mongoose.Types.Decimal128.fromString(
-          sale.grandTotal,
+          reservedSale.grandTotal,
         ),
-        currency: sale.currency,
+        currency: lockedCurrency,
         status: "pending",
         saleCompletionStatus: "pending",
         idempotencyKey,
@@ -198,8 +226,8 @@ export class PayWayPaymentService {
           purchase: {
             req_time: reqTime,
             tran_id: merchantTransactionId,
-            amount: sale.grandTotal,
-            currency: sale.currency,
+            amount: reservedSale.grandTotal,
+            currency: lockedCurrency,
             type: "purchase",
             payment_option: "abapay_khqr",
             lifetime: "15",
@@ -553,11 +581,16 @@ export class PayWayPaymentService {
       const providerAmount = new Decimal(
         String(providerData.total_amount),
       );
+      const providerPaymentAmount = new Decimal(
+        String(providerData.payment_amount),
+      );
 
       if (
         !expectedAmount.isFinite() ||
         !providerAmount.isFinite() ||
+        !providerPaymentAmount.isFinite() ||
         !expectedAmount.eq(providerAmount) ||
+        !expectedAmount.eq(providerPaymentAmount) ||
         providerData.payment_currency !== transaction.currency
       ) {
         throw new AppError(
@@ -685,6 +718,19 @@ export class PayWayPaymentService {
 
         if (!paymentAmount.isFinite() || paymentAmount.lte(0)) {
           throw new AppError("Invalid confirmed payment amount.", 409);
+        }
+
+        const currentSaleTotal = new Decimal(sale.grandTotal);
+
+        if (
+          !currentSaleTotal.isFinite() ||
+          !currentSaleTotal.eq(paymentAmount) ||
+          sale.currency !== currentTransaction.currency
+        ) {
+          throw new AppError(
+            "Confirmed payment requires review because the sale total changed.",
+            409,
+          );
         }
 
         const invoiceNumber = await invoiceCounterService.next(
@@ -844,7 +890,7 @@ export class PayWayPaymentService {
       paymentTransactionId: transaction._id.toString(),
       status: finalTransaction?.status || "succeeded",
       saleCompletionStatus: finalTransaction?.saleCompletionStatus || "completed",
-      sale: completedSale,
+      sale: completedSale ?? null,
     };
   }
 

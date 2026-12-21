@@ -21,11 +21,15 @@ class SuperAdminAuthMiddleware {
       const payload = tokenService.verifySuperAdminAccessToken(accessToken);
 
       const admin = await SuperAdmin.findById(payload.userId).select(
-        "firstName lastName email status",
+        "firstName lastName email status tokenVersion",
       );
 
       if (!admin || admin.status !== "active") {
         throw new AppError("Super admin account is not available", 401);
+      }
+
+      if (payload.tokenVersion !== (admin.tokenVersion ?? 0)) {
+        throw new AppError("Super admin session is no longer valid. Please sign in again.", 401);
       }
 
       req.superAdmin = {

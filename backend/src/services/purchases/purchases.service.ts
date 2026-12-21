@@ -14,6 +14,7 @@ import StockMovement from "@models/stock-movement.model";
 import purchaseCounterService from "@services/purchases/purchase-counter.service";
 import purchaseCalculation from "@services/purchases/purchase-calculation";
 import AppError from "@shared-errors/app.error";
+import { isSafeMoneyAmount } from "@shared-helpers/money.helper";
 
 interface PurchaseSupplierInput {
   name?: string | null;
@@ -121,6 +122,10 @@ class PurchasesService {
 
       if (!unitCost.isFinite() || unitCost.lt(0)) {
         throw new AppError("Unit cost must be a non-negative number.", 400);
+      }
+
+      if (!isSafeMoneyAmount(unitCost)) {
+        throw new AppError("Unit cost is outside the supported range.", 400);
       }
 
       const product: any = await Product.findOne({
@@ -671,6 +676,10 @@ class PurchasesService {
 
     if (!amount.isFinite() || amount.lte(0)) {
       throw new AppError("Payment amount must be greater than zero.", 400);
+    }
+
+    if (!isSafeMoneyAmount(amount)) {
+      throw new AppError("Payment amount is outside the supported range.", 400);
     }
 
     const session = await mongoose.startSession();

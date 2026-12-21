@@ -28,6 +28,10 @@ class AuthMiddleware {
         throw new AppError("User account is not available", 401);
       }
 
+      if (payload.tokenVersion !== (user.tokenVersion ?? 0)) {
+        throw new AppError("Session is no longer valid. Please sign in again.", 401);
+      }
+
       if (!user.businessId) {
         throw new AppError("User business is not available", 403);
       }

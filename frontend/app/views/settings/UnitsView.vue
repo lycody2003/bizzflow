@@ -10,9 +10,7 @@ const error = ref<string | null>(null)
 
 onMounted(async () => {
   try {
-    if (!business.value) {
-      await loadBusiness()
-    }
+    await loadBusiness()
   } catch (err) {
     error.value =
       err instanceof Error

@@ -5,6 +5,7 @@ export interface SuperAdminDocument extends Document {
   lastName: string;
   email: string;
   passwordHash: string;
+  tokenVersion: number;
   status: "active" | "inactive";
   lastLoginAt?: Date | null;
   createdAt: Date;
@@ -37,6 +38,11 @@ const superAdminSchema = new Schema<SuperAdminDocument>(
       type: String,
       required: true,
       select: false,
+    },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+      min: 0,
     },
     status: {
       type: String,

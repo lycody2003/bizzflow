@@ -1,4 +1,4 @@
-import type { FilterQuery } from "mongoose";
+import type { QueryFilter } from "mongoose";
 import Unit, { type UnitDocument } from "@models/unit.model";
 import AppError from "@shared-errors/app.error";
 
@@ -70,7 +70,7 @@ class UnitService {
       limit: 10,
     },
   ) {
-    const query: FilterQuery<UnitDocument> = {
+    const query: QueryFilter<UnitDocument> = {
       businessId,
     };
 
@@ -83,7 +83,7 @@ class UnitService {
     const search = filters.search.trim();
 
     if (search) {
-      const escapedSearch = search.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&");
+      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const searchRegex = new RegExp(escapedSearch, "i");
 
       query.$or = [

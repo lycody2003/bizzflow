@@ -4,6 +4,7 @@ export interface SuperAdminRefreshTokenDocument extends Document {
   adminId: mongoose.Types.ObjectId;
   tokenHash: string;
   expiresAt: Date;
+  tokenVersion: number;
   revokedAt?: Date | null;
   replacedByTokenHash?: string | null;
   createdAt: Date;
@@ -29,6 +30,11 @@ const superAdminRefreshTokenSchema =
         type: Date,
         required: true,
         index: { expires: 0 },
+      },
+      tokenVersion: {
+        type: Number,
+        default: 0,
+        min: 0,
       },
       revokedAt: {
         type: Date,

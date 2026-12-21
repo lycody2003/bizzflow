@@ -6,8 +6,10 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
 
   devtools: {
-    enabled: true,
+    enabled: process.env.NODE_ENV !== "production",
   },
+
+  sourcemap: false,
 
   devServer: {
     port: 3003,

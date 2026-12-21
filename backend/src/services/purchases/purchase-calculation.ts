@@ -1,5 +1,7 @@
 import Decimal from "decimal.js";
 
+import { isSafeMoneyAmount } from "../../shared/helpers/money.helper";
+
 export type PurchaseCurrency = "USD" | "KHR";
 
 export type PurchaseDiscountType = "fixed" | "percentage";
@@ -67,6 +69,12 @@ class PurchaseCalculation {
 
     if (!amount.isFinite() || amount.lt(0)) {
       throw new Error(`${fieldName} must be a non-negative number.`);
+    }
+
+    if (!isSafeMoneyAmount(amount)) {
+      throw new Error(
+        `${fieldName} must not exceed the supported amount or precision.`,
+      );
     }
 
     return amount;

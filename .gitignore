@@ -30,5 +30,16 @@ npm-debug.log*
 # Temporary files
 *.tmp
 *.swp
+*.bak
+*.bak.*
+*.backup
+*.backup-*
+*.backup_*
+*.dump
+*.sql
+
+# Never commit local database exports or data backups.
+**/*backup*.json
+**/*dump*.json
 
 # Step 24.5 — Inspect Inventory models

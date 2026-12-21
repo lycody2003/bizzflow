@@ -287,6 +287,7 @@ class StaffService {
 
     const updateData: Record<string, unknown> = {};
     let revokeSessions = false;
+    let invalidateAccessTokens = false;
 
     if (input.firstName !== undefined) {
       updateData.firstName = input.firstName.trim();
@@ -323,6 +324,7 @@ class StaffService {
         input.password,
       );
       revokeSessions = true;
+      invalidateAccessTokens = true;
     }
 
     if (input.status !== undefined) {
@@ -331,11 +333,18 @@ class StaffService {
     }
 
     let updated: any;
+    const updateOperation: Record<string, unknown> = {
+      $set: updateData,
+    };
+
+    if (invalidateAccessTokens) {
+      updateOperation.$inc = { tokenVersion: 1 };
+    }
 
     try {
       updated = await User.findOneAndUpdate(
         { _id: staff._id, businessId, roleId: { $exists: true, $ne: null } },
-        { $set: updateData },
+        updateOperation,
         { new: true, runValidators: true },
       )
         .select("firstName lastName email status roleId lastLoginAt createdAt updatedAt")

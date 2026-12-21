@@ -43,6 +43,13 @@ async function logout() {
       <button type="button" class="logout-button" @click="logout">
         Sign out
       </button>
+      <p
+        v-if="authStore.logoutError.value"
+        class="logout-error"
+        role="alert"
+      >
+        {{ authStore.logoutError.value }}
+      </p>
     </section>
   </main>
 </template>
@@ -115,5 +122,12 @@ async function logout() {
   font: inherit;
   font-size: 13px;
   font-weight: 650;
+}
+
+.logout-error {
+  margin: 14px 0 0;
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.5;
 }
 </style>

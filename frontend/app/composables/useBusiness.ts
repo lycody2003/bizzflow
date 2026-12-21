@@ -76,6 +76,10 @@ export default function useBusiness() {
     }
   }
 
+  function resetBusinessProfile(): void {
+    business.value = null
+  }
+
   return {
     business,
     loading,
@@ -86,5 +90,6 @@ export default function useBusiness() {
     updateBusiness,
     uploadLogo,
     removeLogo,
+    resetBusinessProfile,
   }
 }

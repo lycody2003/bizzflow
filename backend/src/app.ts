@@ -44,6 +44,15 @@ class App {
   private initializeMiddlewares(): void {
     this.app.use(helmet());
 
+    // Authenticated API responses can contain customer PII and business
+    // financial data. Prevent browser and intermediary caching.
+    this.app.use(configEnv.API_BASE_PATH, (_req, res, next) => {
+      res.setHeader("Cache-Control", "no-store, max-age=0");
+      res.setHeader("Pragma", "no-cache");
+      res.setHeader("Expires", "0");
+      next();
+    });
+
     this.app.use(
       cors({
         origin: configEnv.CORS_ORIGINS,

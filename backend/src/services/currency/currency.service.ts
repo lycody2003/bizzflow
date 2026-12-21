@@ -1,4 +1,4 @@
-import type { FilterQuery } from "mongoose";
+import type { QueryFilter } from "mongoose";
 
 import CurrencySettings, {
   type CurrencySettingsDocument,
@@ -111,7 +111,7 @@ class CurrencyService {
     businessId: string,
     filters: GetExchangeRatesFilters,
   ) {
-    const query: FilterQuery<ExchangeRateDocument> = {
+    const query: QueryFilter<ExchangeRateDocument> = {
       businessId,
       baseCurrency: "USD",
       targetCurrency: "KHR",

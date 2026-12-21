@@ -1,9 +1,17 @@
 import { z } from "zod";
 
+import { isSafeMoneyInput } from "../shared/helpers/money.helper";
+
+const moneyValue = z
+  .union([z.string(), z.number()])
+  .refine(isSafeMoneyInput, {
+    message: "Enter a valid amount with at most 6 decimal places.",
+  });
+
 const discount = z
   .object({
     type: z.enum(["fixed", "percentage"]),
-    value: z.union([z.string(), z.number()]),
+    value: moneyValue,
   })
   .nullable()
   .optional();
@@ -22,7 +30,7 @@ const item = z.object({
   productId: z.string().min(1),
   variantId: z.string().nullable().optional(),
   quantity: z.number().int().positive(),
-  unitCost: z.union([z.string(), z.number()]),
+  unitCost: moneyValue,
 });
 
 const createDraft = z.object({
@@ -73,7 +81,7 @@ const cancel = z.object({
 
 const payment = z.object({
   body: z.object({
-    amount: z.union([z.string(), z.number()]),
+    amount: moneyValue,
     method: z.enum(["cash", "bank_transfer", "other"]),
     note: z.string().max(500).nullable().optional(),
   }),

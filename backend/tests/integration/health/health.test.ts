@@ -15,6 +15,9 @@ describe("Health Integration", () => {
 
     expect(response.status).toBe(200);
     expect(response.body.success).toBe(true);
+    expect(response.headers["cache-control"]).toContain("no-store");
+    expect(response.headers["x-content-type-options"]).toBe("nosniff");
+    expect(response.headers["content-security-policy"]).toBeTruthy();
 
     expect(response.body.message).toBe("Application is healthy");
 

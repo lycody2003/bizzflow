@@ -220,13 +220,18 @@ class BusinessPaymentConfigService {
         businessId,
         provider: "payway",
         environment,
+        merchantId: configuration.merchantId,
+        encryptedApiKey: configuration.encryptedApiKey,
       },
       { $set: { status: "active" } },
       { new: true, runValidators: true },
     );
 
     if (!activated) {
-      throw new AppError("Unable to activate PayWay configuration.", 500);
+      throw new AppError(
+        "PayWay credentials changed during verification. Save and verify them again.",
+        409,
+      );
     }
 
     return this.toSafeConfiguration(activated);

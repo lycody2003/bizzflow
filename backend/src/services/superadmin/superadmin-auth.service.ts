@@ -40,6 +40,7 @@ class SuperAdminAuthService {
     const admin = await SuperAdmin.findOne({ email }).select("+passwordHash");
 
     if (!admin) {
+      await passwordService.performDummyPasswordCheck(input.password);
       throw new AppError("Invalid email or password", 401);
     }
 
@@ -58,6 +59,7 @@ class SuperAdminAuthService {
       adminId: admin._id,
       tokenHash: refreshToken.tokenHash,
       expiresAt: refreshToken.expiresAt,
+      tokenVersion: admin.tokenVersion ?? 0,
     });
 
     admin.lastLoginAt = new Date();
@@ -68,6 +70,7 @@ class SuperAdminAuthService {
       accessToken: tokenService.generateSuperAdminAccessToken({
         userId: admin._id.toString(),
         email: admin.email,
+        tokenVersion: admin.tokenVersion ?? 0,
       }),
       refreshToken: refreshToken.token,
       tokenType: "Bearer",
@@ -128,6 +131,10 @@ class SuperAdminAuthService {
           throw new AppError("Invalid or expired refresh token", 401);
         }
 
+        if ((storedToken.tokenVersion ?? 0) !== (admin.tokenVersion ?? 0)) {
+          throw new AppError("Invalid or expired refresh token", 401);
+        }
+
         const newRefreshToken = tokenService.generateRefreshToken();
 
         storedToken.revokedAt = new Date();
@@ -140,6 +147,7 @@ class SuperAdminAuthService {
               adminId: admin._id,
               tokenHash: newRefreshToken.tokenHash,
               expiresAt: newRefreshToken.expiresAt,
+              tokenVersion: admin.tokenVersion ?? 0,
             },
           ],
           { session },
@@ -150,6 +158,7 @@ class SuperAdminAuthService {
           accessToken: tokenService.generateSuperAdminAccessToken({
             userId: admin._id.toString(),
             email: admin.email,
+            tokenVersion: admin.tokenVersion ?? 0,
           }),
           refreshToken: newRefreshToken.token,
           tokenType: "Bearer",

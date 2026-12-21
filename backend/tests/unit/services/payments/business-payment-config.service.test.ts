@@ -293,6 +293,42 @@ describe("BusinessPaymentConfigService", () => {
     });
   });
 
+  it("does not activate credentials that changed during verification", async () => {
+    vi.spyOn(Business, "findOne").mockResolvedValue({} as never);
+    vi.spyOn(BusinessPaymentConfig, "findOne").mockReturnValue({
+      select: vi.fn().mockResolvedValue(configuration as never),
+    } as never);
+    vi.spyOn(paymentCredentialEncryptionService, "decrypt").mockReturnValue(
+      "sandbox-secret",
+    );
+    vi.spyOn(
+      payWayConnectionVerificationService,
+      "verifyCredentials",
+    ).mockResolvedValue(undefined);
+
+    const updateSpy = vi
+      .spyOn(BusinessPaymentConfig, "findOneAndUpdate")
+      .mockResolvedValue(null);
+
+    await expect(
+      service.activateConfiguration(USER_ID, BUSINESS_ID, "sandbox"),
+    ).rejects.toMatchObject({
+      statusCode: 409,
+      message:
+        "PayWay credentials changed during verification. Save and verify them again.",
+    });
+
+    expect(updateSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        _id: configuration._id,
+        merchantId: configuration.merchantId,
+        encryptedApiKey: configuration.encryptedApiKey,
+      }),
+      { $set: { status: "active" } },
+      { new: true, runValidators: true },
+    );
+  });
+
   it("deactivates a saved configuration", async () => {
     vi.spyOn(Business, "findOne").mockResolvedValue({} as never);
 

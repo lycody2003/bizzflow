@@ -1,8 +1,43 @@
 import "dotenv/config";
 import { z } from "zod";
 
+const isPlaceholderSecret = (value: string): boolean =>
+  /^replace_with_/i.test(value) || /^your[-_]/i.test(value);
+
+const hasSufficientEntropy = (value: string): boolean =>
+  new Set(value).size >= 8;
+
+const validateCorsOrigin = (origin: string): string | null => {
+  if (origin === "*") {
+    return "Wildcard CORS origins are not allowed when credentials are enabled";
+  }
+
+  try {
+    const parsed = new URL(origin);
+
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return "CORS origins must use http or https";
+    }
+
+    if (
+      parsed.username ||
+      parsed.password ||
+      parsed.pathname !== "/" ||
+      parsed.search ||
+      parsed.hash
+    ) {
+      return "CORS origins must contain only scheme, host, and optional port";
+    }
+
+    return null;
+  } catch {
+    return "CORS origins must be valid URLs";
+  }
+};
+
 class ConfigEnv {
-  private readonly schema = z.object({
+  private readonly schema = z
+    .object({
     APP_NAME: z.string().trim().min(1).default("BizzFlow"),
     APP_VERSION: z.string().trim().min(1).default("1.0.0"),
 
@@ -29,7 +64,17 @@ class ConfigEnv {
     CORS_ORIGIN: z.string().default("http://localhost:3003"),
     FRONTEND_URL: z.string().url().default("http://localhost:3003"),
 
-    JWT_ACCESS_SECRET: z.string().min(32),
+    JWT_ACCESS_SECRET: z
+      .string()
+      .min(32)
+      .refine(
+        (value) => !isPlaceholderSecret(value),
+        "JWT_ACCESS_SECRET must not use the documented placeholder value",
+      )
+      .refine(
+        hasSufficientEntropy,
+        "JWT_ACCESS_SECRET must contain at least 8 distinct characters",
+      ),
     JWT_ACCESS_EXPIRES_IN: z.string().default("15m"),
     JWT_REFRESH_EXPIRES_IN_DAYS: z.coerce.number().int().positive().default(7),
     JWT_REFRESH_EXPIRES_IN_MINUTES: z.coerce
@@ -38,7 +83,17 @@ class ConfigEnv {
       .positive()
       .default(2),
 
-    CSRF_SECRET: z.string().min(32),
+    CSRF_SECRET: z
+      .string()
+      .min(32)
+      .refine(
+        (value) => !isPlaceholderSecret(value),
+        "CSRF_SECRET must not use the documented placeholder value",
+      )
+      .refine(
+        hasSufficientEntropy,
+        "CSRF_SECRET must contain at least 8 distinct characters",
+      ),
 
     CLOUDINARY_CLOUD_NAME: z.string().trim().min(1),
     CLOUDINARY_API_KEY: z.string().trim().min(1),
@@ -103,7 +158,76 @@ class ConfigEnv {
           .regex(/^[a-fA-F0-9]{64}$/, "Must be a 64-character hexadecimal key")
           .optional(),
       ),
-  });
+    })
+    .superRefine((data, ctx) => {
+      const corsOrigins = data.CORS_ORIGIN.split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean);
+
+      if (corsOrigins.length === 0) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["CORS_ORIGIN"],
+          message: "At least one CORS origin must be configured",
+        });
+      }
+
+      for (const origin of corsOrigins) {
+        const error = validateCorsOrigin(origin);
+
+        if (error) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["CORS_ORIGIN"],
+            message: `${error}: ${origin}`,
+          });
+        }
+      }
+
+      if (data.JWT_ACCESS_SECRET === data.CSRF_SECRET) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["CSRF_SECRET"],
+          message: "CSRF_SECRET must be different from JWT_ACCESS_SECRET",
+        });
+      }
+
+      if (data.NODE_ENV === "production") {
+        if (data.JWT_ACCESS_SECRET.length < 48) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["JWT_ACCESS_SECRET"],
+            message: "JWT_ACCESS_SECRET must be at least 48 characters in production",
+          });
+        }
+
+        if (data.CSRF_SECRET.length < 48) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["CSRF_SECRET"],
+            message: "CSRF_SECRET must be at least 48 characters in production",
+          });
+        }
+
+        if (!data.FRONTEND_URL.startsWith("https://")) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["FRONTEND_URL"],
+            message: "FRONTEND_URL must use https in production",
+          });
+        }
+
+        for (const origin of corsOrigins) {
+          if (!origin.startsWith("https://")) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["CORS_ORIGIN"],
+              message: "CORS_ORIGIN must use https in production",
+            });
+          }
+        }
+      }
+    });
 
   private readonly config = this.validate();
 
@@ -170,6 +294,7 @@ class ConfigEnv {
   get CORS_ORIGINS() {
     return this.config.CORS_ORIGIN.split(",")
       .map((origin) => origin.trim())
+      .map((origin) => origin.replace(/\/$/, ""))
       .filter(Boolean);
   }
 

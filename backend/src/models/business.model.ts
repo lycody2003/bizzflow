@@ -7,6 +7,8 @@ export interface BusinessDocument extends Document {
   logoPublicId: string | null;
   ownerId: Types.ObjectId;
   status: "active" | "inactive";
+  billingCheckoutLockToken?: string | null;
+  billingCheckoutLockExpiresAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -41,6 +43,18 @@ const businessSchema = new Schema<BusinessDocument>(
       type: String,
       enum: ["active", "inactive"],
       default: "active",
+    },
+
+    // Internal, short-lived lease used to serialize subscription checkout
+    // attempts for a business. Never returned in public business responses.
+    billingCheckoutLockToken: {
+      type: String,
+      default: null,
+    },
+
+    billingCheckoutLockExpiresAt: {
+      type: Date,
+      default: null,
     },
   },
   {

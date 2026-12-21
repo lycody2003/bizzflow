@@ -1,4 +1,4 @@
-import { createHmac, randomInt } from "node:crypto";
+import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import mongoose from "mongoose";
 
 import configEnv from "@configs/env";
@@ -44,6 +44,17 @@ class RegistrationRequestService {
     return createHmac("sha256", configEnv.JWT_ACCESS_SECRET)
       .update(`${email}:${otp}`)
       .digest("hex");
+  }
+
+  private otpMatches(expectedHash: string | null, candidateHash: string): boolean {
+    if (!expectedHash || !/^[a-f0-9]{64}$/.test(expectedHash)) {
+      return false;
+    }
+
+    return timingSafeEqual(
+      Buffer.from(expectedHash, "hex"),
+      Buffer.from(candidateHash, "hex"),
+    );
   }
 
   private pagination(query: RegistrationListQuery) {
@@ -356,15 +367,12 @@ class RegistrationRequestService {
       .select("+otpHash");
 
     if (!request) {
-      throw new AppError(
-        "No pending email verification was found for this email.",
-        404,
-      );
+      throw new AppError("Invalid or expired verification code.", 400);
     }
 
     if (!request.otpExpiresAt || request.otpExpiresAt.getTime() <= Date.now()) {
       throw new AppError(
-        "The verification code has expired. Please request a new code.",
+        "Invalid or expired verification code. Please request a new code.",
         400,
       );
     }
@@ -376,37 +384,92 @@ class RegistrationRequestService {
       );
     }
 
-    if (request.otpHash !== this.hashOtp(email, input.otp)) {
-      request.otpAttempts += 1;
-      await request.save();
+    const candidateHash = this.hashOtp(email, input.otp);
+
+    if (!this.otpMatches(request.otpHash, candidateHash)) {
+      // Increment atomically so concurrent guesses cannot all read the same
+      // attempt counter and bypass the five-attempt limit.
+      const failed = await RegistrationRequest.findOneAndUpdate(
+        {
+          _id: request._id,
+          status: "pending_email",
+          otpExpiresAt: { $gt: new Date() },
+          otpAttempts: { $lt: OTP_MAX_ATTEMPTS },
+        },
+        { $inc: { otpAttempts: 1 } },
+        { new: true },
+      );
+
+      if (!failed) {
+        const latest: any = await RegistrationRequest.findById(request._id)
+          .select("+otpHash")
+          .lean();
+
+        if (!latest || latest.status !== "pending_email") {
+          throw new AppError("Invalid or expired verification code.", 400);
+        }
+
+        if (!latest.otpExpiresAt || latest.otpExpiresAt.getTime() <= Date.now()) {
+          throw new AppError(
+            "Invalid or expired verification code. Please request a new code.",
+            400,
+          );
+        }
+
+        if (latest.otpAttempts >= OTP_MAX_ATTEMPTS) {
+          throw new AppError(
+            "Too many invalid verification attempts. Please request a new code.",
+            429,
+          );
+        }
+      }
+
       throw new AppError("The verification code is invalid.", 400);
     }
 
     const now = new Date();
+    const verifiedRequest: any = await RegistrationRequest.findOneAndUpdate(
+      {
+        _id: request._id,
+        status: "pending_email",
+        otpHash: candidateHash,
+        otpExpiresAt: { $gt: now },
+        otpAttempts: { $lt: OTP_MAX_ATTEMPTS },
+      },
+      {
+        $set: {
+          status: "pending_approval",
+          emailVerifiedAt: now,
+          otpHash: null,
+          otpExpiresAt: null,
+          otpAttempts: 0,
+        },
+      },
+      { new: true },
+    );
 
-    request.status = "pending_approval";
-    request.emailVerifiedAt = now;
-    request.otpHash = null;
-    request.otpExpiresAt = null;
-    request.otpAttempts = 0;
-    await request.save();
+    if (!verifiedRequest) {
+      throw new AppError("Invalid or expired verification code.", 400);
+    }
 
     try {
       await emailService.sendRegistrationSubmitted({
-        to: request.email,
-        firstName: request.firstName,
-        requestType: request.requestType,
+        to: verifiedRequest.email,
+        firstName: verifiedRequest.firstName,
+        requestType: verifiedRequest.requestType,
       });
     } catch (error) {
       console.error("[Registration submitted email failed]:", error);
     }
 
-    const [publicRequest] = await this.enrichRequests([request.toObject()]);
+    const [publicRequest] = await this.enrichRequests([
+      verifiedRequest.toObject(),
+    ]);
 
     return {
       ...publicRequest,
       message:
-        request.requestType === "new_business"
+        verifiedRequest.requestType === "new_business"
           ? "Email verified. Your business registration is now awaiting Super Admin approval."
           : "Email verified. Your request is now awaiting approval from the business owner or Super Admin.",
     };

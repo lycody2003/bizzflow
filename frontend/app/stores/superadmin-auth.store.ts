@@ -21,10 +21,16 @@ export default function useSuperAdminAuthStore() {
     () => false,
   )
 
+  const logoutError = useState<string | null>(
+    'superadmin-logout-error',
+    () => null,
+  )
+
   const isAuthenticated = computed(() => !!user.value)
 
   async function login(email: string, password: string): Promise<SuperAdminUser> {
     isLoading.value = true
+    logoutError.value = null
 
     try {
       const result = await service.login(email, password)
@@ -68,16 +74,20 @@ export default function useSuperAdminAuthStore() {
 
   async function logout(): Promise<void> {
     isLoading.value = true
+    logoutError.value = null
 
     try {
       await service.logout()
-    } catch {
-      // Clear the local admin session even if the API call fails.
-    } finally {
       user.value = null
       isInitialized.value = true
-      isLoading.value = false
       await navigateTo('/superadmin/login')
+    } catch (error) {
+      logoutError.value =
+        error instanceof Error && error.message
+          ? error.message
+          : 'Unable to sign out. Check your connection and try again.'
+    } finally {
+      isLoading.value = false
     }
   }
 
@@ -86,6 +96,7 @@ export default function useSuperAdminAuthStore() {
     isAuthenticated,
     isLoading,
     isInitialized,
+    logoutError,
     login,
     initialize,
     logout,

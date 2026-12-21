@@ -8,6 +8,7 @@ import userAvatarUploadMiddleware from "@middlewares/user-avatar-upload.middlewa
 import userAccountController from "@controllers/v1/user-account.controller";
 import userValidation from "@validations/user.validation";
 import validateMiddleware from "@middlewares/validate.middleware";
+import rateLimitMiddleware from "@middlewares/rate-limit.middleware";
 
 class UserRoutes {
   public readonly router = Router();
@@ -42,6 +43,7 @@ class UserRoutes {
     this.router.patch(
       "/me/password",
       csrfMiddleware.protect,
+      rateLimitMiddleware.passwordChange,
       validateMiddleware.validate(userValidation.changePassword),
       userAccountController.changePassword,
     );

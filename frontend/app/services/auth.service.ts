@@ -41,16 +41,17 @@ export default function useAuthService() {
   }
 
   const logout = async (): Promise<ApiResponse<unknown>> => {
-    try {
-      return await request<unknown>('/auth/logout', {
-        method: 'POST',
-        requiresCsrf: true,
-        retryOnUnauthorized: false,
-      })
-    } finally {
-      accessToken.value = null
-      clearCsrfToken()
-    }
+    const response = await request<unknown>('/auth/logout', {
+      method: 'POST',
+      requiresCsrf: true,
+      retryOnUnauthorized: false,
+    })
+
+    // Only clear local credentials after the server confirms that the
+    // HttpOnly refresh cookie has been revoked.
+    accessToken.value = null
+    clearCsrfToken()
+    return response
   }
 
   const getCurrentUser = async (): Promise<ApiResponse<AuthUser>> => {

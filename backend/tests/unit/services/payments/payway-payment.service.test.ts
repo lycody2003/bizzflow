@@ -218,4 +218,37 @@ describe("PayWayPaymentService", () => {
     expect(mocks.saleFindOneAndUpdate).not.toHaveBeenCalled();
     expect(mocks.transactionCreate).not.toHaveBeenCalled();
   });
+
+  it("uses the amount and currency from the atomically locked sale", async () => {
+    const lockedSale = {
+      ...sale,
+      grandTotal: "100.00",
+      currency: "USD",
+      paymentReservation: {
+        idempotencyKey,
+        lockToken: "locked-token",
+        createdAt: new Date(),
+      },
+    };
+
+    mocks.saleFindOneAndUpdate.mockResolvedValue(lockedSale);
+    vi.spyOn(payWayCheckoutService, "createCheckout").mockResolvedValue({
+      status: { code: "00", tran_id: "MERCHANT-001" },
+    });
+
+    await service.initiatePayment(input);
+
+    const created = mocks.transactionCreate.mock.calls[0][0];
+    expect(created.amount.toString()).toBe("100.00");
+    expect(created.currency).toBe("USD");
+
+    expect(payWayCheckoutService.createCheckout).toHaveBeenCalledWith(
+      expect.objectContaining({
+        purchase: expect.objectContaining({
+          amount: "100.00",
+          currency: "USD",
+        }),
+      }),
+    );
+  });
 });

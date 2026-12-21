@@ -28,23 +28,21 @@ class SalesPdfService {
         const page = await context.newPage();
         page.setDefaultTimeout(20_000);
 
-        // Capture browser-side failures to identify why Vue does not render.
+        // Log only non-sensitive lifecycle information. Invoice pages contain
+        // customer PII, so console output, request URLs, DOM snapshots, and
+        // rendered text must never be written to application logs.
         page.on("console", (message) => {
           if (message.type() === "error") {
-            console.error("[Invoice Browser Console]", message.text());
+            console.error("[Invoice Browser Console] error while rendering invoice");
           }
         });
 
-        page.on("pageerror", (error) => {
-          console.error("[Invoice Browser Page Error]", error);
+        page.on("pageerror", () => {
+          console.error("[Invoice Browser Page Error] invoice page failed");
         });
 
-        page.on("requestfailed", (request) => {
-          console.error(
-            "[Invoice Browser Request Failed]",
-            request.url(),
-            request.failure()?.errorText,
-          );
+        page.on("requestfailed", () => {
+          console.error("[Invoice Browser Request Failed] invoice asset request failed");
         });
 
         page.on("response", (response) => {
@@ -52,7 +50,6 @@ class SalesPdfService {
             console.error(
               "[Invoice Browser HTTP Error]",
               response.status(),
-              response.url(),
             );
           }
         });
@@ -87,34 +84,10 @@ class SalesPdfService {
         );
 
         if (renderError) {
-          const diagnostics = await page.evaluate(() => ({
-            url: window.location.href,
-            title: document.title,
-            bodyText: document.body?.innerText?.slice(0, 3000) || "",
-            bodyHtml: document.body?.innerHTML?.slice(0, 6000) || "",
-            invoiceCount: document.querySelectorAll(".invoice").length,
-            payloadAvailable: Boolean(
-              (
-                window as Window & {
-                  __BIZZFLOW_INVOICE__?: unknown;
-                }
-              ).__BIZZFLOW_INVOICE__,
-            ),
-            appHtml:
-              document.querySelector("#__nuxt")?.innerHTML?.slice(0, 6000) ||
-              "",
-          }));
-
-          console.error(
-            "[Invoice Render Diagnostics]",
-            JSON.stringify(diagnostics, null, 2),
-          );
+          console.error(`[Invoice Render Diagnostics] ${renderError}`);
 
           throw new Error(
-            `Invoice rendering failed: ${renderError}. ` +
-              `Browser URL: ${diagnostics.url}. ` +
-              `Page title: ${diagnostics.title}. ` +
-              `Body: ${diagnostics.bodyText}`,
+            `Invoice rendering failed: ${renderError}.`,
           );
         }
 
@@ -150,25 +123,6 @@ class SalesPdfService {
             }),
           );
         });
-
-        const renderSnapshot = await page.evaluate(() => {
-          const invoice = document.querySelector(".invoice");
-
-          return {
-            url: window.location.href,
-            title: document.title,
-            bodyText: document.body.innerText,
-            invoiceExists: Boolean(invoice),
-            invoiceText: invoice?.textContent?.trim() || null,
-            invoiceHTML: invoice?.innerHTML || null,
-            bodyHTML: document.body.innerHTML.slice(0, 10000),
-          };
-        });
-
-        console.log(
-          "[INVOICE FINAL RENDER SNAPSHOT]",
-          JSON.stringify(renderSnapshot, null, 2),
-        );
 
         await page.emulateMedia({ media: "screen" });
 
